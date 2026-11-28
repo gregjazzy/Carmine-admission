@@ -903,3 +903,4 @@ nashville-skyline-cumberland-river.jpg — Illustration : le centre de Nashville
 - `harrow-bangkok-vue-aerienne.jpg` : Harrow International School Bangkok et son lac, vue aérienne. Photo Liz Hammond, Wikimedia Commons (File:Harrow International School Bangkok.jpg), CC BY-SA 4.0.
 - `harrow-pekin-hegezhuang.jpg` : entrée du campus de Hegezhuang, Harrow Pékin. Photo N509FZ, Wikimedia Commons (File:Harrow Beijing Hegezhuang Campus (20250408161454).jpg), CC BY-SA 4.0.
 - `cis-hong-kong-braemar-hill.jpg` : Chinese International School, Braemar Hill, Hong Kong. Photo Wpcpey, Wikimedia Commons (File:Chinese International School 2018.jpg), CC BY-SA 4.0.
+- `keystone-academy-pekin.jpg` : entrée de Keystone Academy, Shunyi, Pékin. Photo N509FZ, Wikimedia Commons (File:Keystone Academy (20231016130820).jpg), CC BY-SA 4.0.
