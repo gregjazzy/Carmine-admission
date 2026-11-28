@@ -67,6 +67,7 @@ export const ECOLES = {
   'dulwich-singapore': { grille: 'int', fr: 'à Dulwich College (Singapore)', en: 'Dulwich College (Singapore)', cles: ['dulwich-college-singapore', 'dulwich-college-singapour'] },
   'ktj': { grille: 'int', fr: "à Kolej Tuanku Ja'afar", en: "Kolej Tuanku Ja'afar", cles: ['ktj', 'kolej-tuanku-jaafar'] },
   'shrewsbury-bangkok': { grille: 'int', fr: 'à Shrewsbury International School Bangkok', en: 'Shrewsbury International School Bangkok', cles: ['shrewsbury-bangkok'] },
+  'harrow-hong-kong': { grille: 'int', fr: 'à Harrow International School Hong Kong', en: 'Harrow International School Hong Kong', cles: ['harrow-hong-kong'] },
   'edinburgh-academy': { grille: 'int', fr: "à l'Edinburgh Academy", en: 'the Edinburgh Academy', cles: ['edinburgh-academy'] },
   'lycee-charles-de-gaulle': { grille: 'fr', fr: 'au Lycée Charles de Gaulle de Londres', en: 'the Lycée Charles de Gaulle in London', cles: ['charles-de-gaulle'] },
   'phillips-exeter': { grille: 'us', fr: 'à Phillips Exeter', en: 'Phillips Exeter', cles: ['exeter'] },
@@ -132,6 +133,14 @@ export function ecoleDeLArticle(chemin) {
     ECOLES[code].cles.some((c) => mots.includes(`-${c}-`)),
   );
   if (trouvees.length === 1) return trouvees[0];
+  // Une clé qui en contient une autre désigne l'école la plus précise :
+  // « harrow-hong-kong » l'emporte sur « harrow » (Harrow School, Londres).
+  if (trouvees.length === 2) {
+    const cle = (code) => ECOLES[code].cles.filter((c) => mots.includes(`-${c}-`)).sort((a, b) => b.length - a.length)[0];
+    const [a, b] = trouvees.map(cle);
+    if (a.includes(b) && a !== b) return trouvees[0];
+    if (b.includes(a) && a !== b) return trouvees[1];
+  }
   // Plusieurs écoles de France citées, ou article sur les écoles de Paris :
   // la page de groupe « paris ».
   if (trouvees.length > 1 && trouvees.every((c) => ECOLES[c].grille === 'fr')) return 'paris';
