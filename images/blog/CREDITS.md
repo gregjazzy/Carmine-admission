@@ -889,3 +889,5 @@ saint-paul-minnesota-skyline-mississippi.jpg — Illustration : le centre de Sai
 micds-alma-mater-statue-cyrus-dallin.jpg — Alma Mater, statue de Cyrus Dallin en hommage à Edmund Hamilton Sears (Mary Institute, 1891-1925), à MICDS, Saint-Louis (Missouri). MICDS Communications, Wikimedia Commons (File:Alma Mater statue by Cyrus Dallin - horizontal.jpg), CC BY-SA 4.0.
 durham-academy-campus-sign.jpg — Panneau de Durham Academy sur le campus de la Preschool et de la Lower School, Durham (Caroline du Nord). Mbguyton, Wikimedia Commons (File:Durham Academy Campus Signage.jpg), CC BY 4.0.
 nashville-skyline-cumberland-river.jpg — Illustration : le centre de Nashville (Tennessee) au bord de la Cumberland ; ce n'est pas l'école. Kaldari, Wikimedia Commons (File:Nashville skyline 2009.jpg), domaine public.
+
+- `lycee-francais-los-angeles-century-city.jpg` : campus de Century City du Lycée Français de Los Angeles. Photo Cbl62, Wikimedia Commons (File:Lycee Francais de Los Angeles.JPG), CC BY-SA 3.0.
