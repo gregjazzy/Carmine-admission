@@ -877,3 +877,4 @@ ktj-negeri-sembilan-berembun.jpg — (recadrée) Les massifs de Telapak Buruk et
 shrewsbury-bangkok-asiatique.jpg — Asiatique, à Bangkok (illustration : aucune photo libre de l'école n'existe). Supanut Arun, Wikimedia Commons (File:Asiatique (I).jpg), CC BY 4.0.
 harrow-hong-kong-main-building.jpg — Façade à colonnade de Harrow International School Hong Kong, Tuen Mun. 水水, Wikimedia Commons (File:Harrow International School Hong Kong.JPG), CC BY-SA 3.0.
 packer-collegiate-joralemon-entrance.jpg — Entrée de la Packer Collegiate Institute, 170 Joralemon Street, Brooklyn Heights. Ajay Suresh, Wikimedia Commons (File:Packer Collegiate Institute (48228029851).jpg), CC BY 2.0.
+bbn-upper-school-gerrys-landing.jpg — Panneau et bâtiments de l'Upper School de Buckingham Browne & Nichols, 80 Gerry's Landing Road, Cambridge (Massachusetts). Daderot, Wikimedia Commons (File:Buckingham Browne & Nichols, Upper School, Cambridge, MA - IMG 4503.JPG), domaine public.

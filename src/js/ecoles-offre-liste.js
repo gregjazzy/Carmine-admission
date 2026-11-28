@@ -69,6 +69,7 @@ export const ECOLES = {
   'shrewsbury-bangkok': { grille: 'int', fr: 'à Shrewsbury International School Bangkok', en: 'Shrewsbury International School Bangkok', cles: ['shrewsbury-bangkok'] },
   'harrow-hong-kong': { grille: 'int', fr: 'à Harrow International School Hong Kong', en: 'Harrow International School Hong Kong', cles: ['harrow-hong-kong'] },
   'packer': { grille: 'int', fr: 'à Packer Collegiate Institute', en: 'Packer Collegiate Institute', cles: ['packer-collegiate'] },
+  'bbn': { grille: 'int', fr: 'à Buckingham Browne & Nichols', en: 'Buckingham Browne & Nichols', cles: ['bbn'] },
   'edinburgh-academy': { grille: 'int', fr: "à l'Edinburgh Academy", en: 'the Edinburgh Academy', cles: ['edinburgh-academy'] },
   'lycee-charles-de-gaulle': { grille: 'fr', fr: 'au Lycée Charles de Gaulle de Londres', en: 'the Lycée Charles de Gaulle in London', cles: ['charles-de-gaulle'] },
   'phillips-exeter': { grille: 'us', fr: 'à Phillips Exeter', en: 'Phillips Exeter', cles: ['exeter'] },
