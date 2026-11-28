@@ -898,3 +898,4 @@ nashville-skyline-cumberland-river.jpg — Illustration : le centre de Nashville
 - `lyon-panorama-fourviere-rhone.jpg` : Lyon vu de Fourvière (illustration, ce n'est pas l'école). Photo Geoprofi Lars, Wikimedia Commons (File:Panorama of Lyon 2019-03-11.jpg), CC BY-SA 4.0.
 - `beyrouth-mont-liban-vue.jpg` : Beyrouth avec les montagnes en arrière-plan (illustration, ce n'est pas l'école). Photo Vyacheslav Argenberg, Wikimedia Commons (File:Beirut skyline, Beirut, Lebanon.jpg), CC BY 4.0.
 - `neuilly-hotel-de-ville-carte-postale.jpg` : hôtel de ville de Neuilly-sur-Seine, carte postale vers 1900 (illustration, ce n'est pas l'école). Archives départementales des Hauts-de-Seine (9FI-NEU 507), via Wikimedia Commons, Licence Ouverte.
+- `le-caire-nil-zamalek-nuit.jpg` : le Nil et Zamalek la nuit, Le Caire (illustration, ce n'est pas l'école). Photo Vyacheslav Argenberg, Wikimedia Commons (File:Egypt, Night Cairo and river Nile, Zamalek city lights.jpg), CC BY 4.0.
