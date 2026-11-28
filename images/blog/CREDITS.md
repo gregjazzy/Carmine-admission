@@ -871,3 +871,4 @@ rgs-newcastle-eskdale-terrace.jpg — Royal Grammar School, Eskdale Terrace, Jes
 rgs-guildford-old-building.jpg — Old Building de la Royal Grammar School, High Street, Guildford. Phillip Griffith, Wikimedia Commons (File:RGS Guildford, Old Building in 2013.jpg), CC BY-SA 4.0.
 sydney-grammar-college-street.jpg — Façade de la Sydney Grammar School sur College Street, Sydney. Shkuru Afshar, Wikimedia Commons (File:Sydney Grammar School-Front view.jpg), CC BY-SA 4.0.
 kcs-wimbledon-great-hall.jpg — Façade du Great Hall de King's College School, Southside, Wimbledon Common. Edwardx, Wikimedia Commons (File:Great Hall range, King's College School, Wimbledon 01.jpg), CC BY-SA 4.0.
+ucs-hampstead-frognal-entrance.jpg — Entrée principale de University College School, Frognal, Hampstead (recadrée). Jim Osley, Wikimedia Commons / geograph.org.uk (File:Entrance, University College School, Hampstead - geograph.org.uk - 4711480.jpg), CC BY-SA 2.0.
