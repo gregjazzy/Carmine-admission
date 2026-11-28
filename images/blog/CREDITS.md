@@ -881,3 +881,4 @@ bbn-upper-school-gerrys-landing.jpg — Panneau et bâtiments de l'Upper School 
 holton-arms-river-road-entrance.jpg — Entrée de la Holton-Arms School, 7303 River Road, Bethesda (Maryland). G. Edward Johnson, Wikimedia Commons (File:Holton-Arms School sign Bethesda MD 2023-12-31 14-38-43.jpg), CC BY 4.0.
 norfolk-virginia-skyline-elizabeth-river.jpg — Illustration : le centre de Norfolk (Virginie) vu depuis l'Elizabeth River ; ce n'est pas l'école. Antony-22, Wikimedia Commons (File:Norfolk, Virginia skyline 2016.jpg), CC BY-SA 4.0.
 episcopal-academy-chapel.jpg — Chapelle de The Episcopal Academy, Newtown Square (Pennsylvanie). Smallbones, Wikimedia Commons (File:Episcopal Acad Chapel ext.JPG), domaine public.
+shady-side-academy-rowe-hall.jpg — Rowe Hall, sur le campus de la Senior School de Shady Side Academy, Fox Chapel (Pittsburgh). Brastins, Wikimedia Commons (File:Rowe Hall Shady Side Academy Senior School.jpg), CC BY-SA 3.0.
