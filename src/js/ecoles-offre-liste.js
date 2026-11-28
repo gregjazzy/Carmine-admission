@@ -76,6 +76,7 @@ export const ECOLES = {
   'shady-side-academy': { grille: 'int', fr: 'à Shady Side Academy', en: 'Shady Side Academy', cles: ['shady-side-academy'] },
   'flintridge-prep': { grille: 'int', fr: 'à Flintridge Prep', en: 'Flintridge Prep', cles: ['flintridge-prep'] },
   'la-jolla-country-day': { grille: 'int', fr: 'à La Jolla Country Day', en: 'La Jolla Country Day', cles: ['la-jolla-country-day'] },
+  'lick-wilmerding': { grille: 'int', fr: 'à Lick-Wilmerding', en: 'Lick-Wilmerding', cles: ['lick-wilmerding'] },
   'edinburgh-academy': { grille: 'int', fr: "à l'Edinburgh Academy", en: 'the Edinburgh Academy', cles: ['edinburgh-academy'] },
   'lycee-charles-de-gaulle': { grille: 'fr', fr: 'au Lycée Charles de Gaulle de Londres', en: 'the Lycée Charles de Gaulle in London', cles: ['charles-de-gaulle'] },
   'phillips-exeter': { grille: 'us', fr: 'à Phillips Exeter', en: 'Phillips Exeter', cles: ['exeter'] },
