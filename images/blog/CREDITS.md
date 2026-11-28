@@ -679,7 +679,7 @@ Image composée pour Carmine Admission. Aucun crédit extérieur requis.
 - Auteur : Bshea4
 - Licence : CC BY-SA 4.0
 - Source : https://commons.wikimedia.org/wiki/File:Villa_De_Nobili,_1972.jpg
-- Utilisée dans : blog/tasis-suisse-admission-prix-bourses.html, blog/en/tasis-switzerland-tuition-admission.html
+- Utilisée dans : blog/tasis-suisse-admission-prix-bourses.html, blog/en/tasis-switzerland-tuition-admission.html, et les 9 articles TASIS du 28 nov. 2026 (blog/*tasis-*.html, blog/en/*tasis-*.html)
 
 ## ecole-des-roches-verneuil.jpg
 - Auteur : Djampa
