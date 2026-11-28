@@ -91,6 +91,7 @@ export const ECOLES = {
   'marymount-paris': { grille: 'int', fr: 'à Marymount International School Paris', en: 'Marymount International School Paris', cles: ['marymount-paris'] },
   'lycee-francais-caire': { grille: 'fr', fr: 'au Lycée français du Caire', en: 'the Lycée français du Caire', cles: ['lycee-francais-caire'] },
   'tanglin': { grille: 'int', fr: 'à Tanglin Trust School', en: 'Tanglin Trust School', cles: ['tanglin'] },
+  'harrow-bangkok': { grille: 'int', fr: 'à Harrow International School Bangkok', en: 'Harrow International School Bangkok', cles: ['harrow-bangkok'] },
   'edinburgh-academy': { grille: 'int', fr: "à l'Edinburgh Academy", en: 'the Edinburgh Academy', cles: ['edinburgh-academy'] },
   'lycee-charles-de-gaulle': { grille: 'fr', fr: 'au Lycée Charles de Gaulle de Londres', en: 'the Lycée Charles de Gaulle in London', cles: ['charles-de-gaulle'] },
   'phillips-exeter': { grille: 'us', fr: 'à Phillips Exeter', en: 'Phillips Exeter', cles: ['exeter'] },
