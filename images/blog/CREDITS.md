@@ -909,3 +909,4 @@ nashville-skyline-cumberland-river.jpg — Illustration : le centre de Nashville
 - `benenden-hemsted-house.jpg` : Hemsted House, bâtiment principal de Benenden School, Kent. Photo Marathon, Wikimedia Commons / Geograph (File:Hemsted House, Benenden School - geograph.org.uk - 3526107.jpg), CC BY-SA 2.0.
 - `st-pauls-girls-school-brook-green.jpg` : St Paul's Girls' School, Brook Green, Londres. Photo Edwardx, Wikimedia Commons (File:St Paul's Girls' School, London 01.JPG), CC BY-SA 3.0.
 - `brook-green-hammersmith.jpg` : Brook Green, Hammersmith (illustration, près de Bute House). Photo Chmee2, Wikimedia Commons (File:Brook Green Park in London in spring 2013 (4).JPG), CC BY-SA 3.0.
+- `henrietta-barnett-school.jpg` : The Henrietta Barnett School, Hampstead Garden Suburb, Londres. Photo Mark Ahsmann, Wikimedia Commons (File:Henrietta Barnett School, London NW11.jpg), CC BY-SA 3.0.
