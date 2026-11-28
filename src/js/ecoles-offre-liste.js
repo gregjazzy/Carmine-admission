@@ -66,6 +66,7 @@ export const ECOLES = {
   'ucs-hampstead': { grille: 'int', fr: 'à UCS Hampstead', en: 'UCS Hampstead', cles: ['ucs-hampstead'] },
   'dulwich-singapore': { grille: 'int', fr: 'à Dulwich College (Singapore)', en: 'Dulwich College (Singapore)', cles: ['dulwich-college-singapore', 'dulwich-college-singapour'] },
   'ktj': { grille: 'int', fr: "à Kolej Tuanku Ja'afar", en: "Kolej Tuanku Ja'afar", cles: ['ktj', 'kolej-tuanku-jaafar'] },
+  'shrewsbury-bangkok': { grille: 'int', fr: 'à Shrewsbury International School Bangkok', en: 'Shrewsbury International School Bangkok', cles: ['shrewsbury-bangkok'] },
   'edinburgh-academy': { grille: 'int', fr: "à l'Edinburgh Academy", en: 'the Edinburgh Academy', cles: ['edinburgh-academy'] },
   'lycee-charles-de-gaulle': { grille: 'fr', fr: 'au Lycée Charles de Gaulle de Londres', en: 'the Lycée Charles de Gaulle in London', cles: ['charles-de-gaulle'] },
   'phillips-exeter': { grille: 'us', fr: 'à Phillips Exeter', en: 'Phillips Exeter', cles: ['exeter'] },
