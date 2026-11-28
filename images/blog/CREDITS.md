@@ -901,3 +901,4 @@ nashville-skyline-cumberland-river.jpg — Illustration : le centre de Nashville
 - `le-caire-nil-zamalek-nuit.jpg` : le Nil et Zamalek la nuit, Le Caire (illustration, ce n'est pas l'école). Photo Vyacheslav Argenberg, Wikimedia Commons (File:Egypt, Night Cairo and river Nile, Zamalek city lights.jpg), CC BY 4.0.
 - `singapour-flyer-marina-bay.jpg` : le Singapore Flyer et Marina Bay (illustration, ce n'est pas l'école). Photo Dietmar Rabich, Wikimedia Commons (File:Singapore (SG), View from Marina Bay Sands, Singapore Flyer -- 2019 -- 4720.jpg), CC BY-SA 4.0.
 - `harrow-bangkok-vue-aerienne.jpg` : Harrow International School Bangkok et son lac, vue aérienne. Photo Liz Hammond, Wikimedia Commons (File:Harrow International School Bangkok.jpg), CC BY-SA 4.0.
+- `harrow-pekin-hegezhuang.jpg` : entrée du campus de Hegezhuang, Harrow Pékin. Photo N509FZ, Wikimedia Commons (File:Harrow Beijing Hegezhuang Campus (20250408161454).jpg), CC BY-SA 4.0.
