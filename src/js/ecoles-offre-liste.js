@@ -84,6 +84,7 @@ export const ECOLES = {
   'lycee-francais-los-angeles': { grille: 'fr', fr: 'au Lycée français de Los Angeles', en: 'the Lycée Français de Los Angeles', cles: ['lycee-francais-los-angeles'] },
   'lycee-lyautey': { grille: 'fr', fr: 'au lycée Lyautey', en: 'the Lycée Lyautey', cles: ['lycee-lyautey'] },
   'grand-lycee-franco-libanais': { grille: 'fr', fr: 'au Grand Lycée Franco-Libanais', en: 'the Grand Lycée Franco-Libanais', cles: ['grand-lycee-franco-libanais'] },
+  'stanislas-montreal': { grille: 'fr', fr: 'au Collège Stanislas de Montréal', en: 'the Collège Stanislas in Montreal', cles: ['stanislas-montreal'] },
   'edinburgh-academy': { grille: 'int', fr: "à l'Edinburgh Academy", en: 'the Edinburgh Academy', cles: ['edinburgh-academy'] },
   'lycee-charles-de-gaulle': { grille: 'fr', fr: 'au Lycée Charles de Gaulle de Londres', en: 'the Lycée Charles de Gaulle in London', cles: ['charles-de-gaulle'] },
   'phillips-exeter': { grille: 'us', fr: 'à Phillips Exeter', en: 'Phillips Exeter', cles: ['exeter'] },

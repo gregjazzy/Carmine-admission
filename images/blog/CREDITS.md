@@ -893,3 +893,4 @@ nashville-skyline-cumberland-river.jpg — Illustration : le centre de Nashville
 - `lycee-francais-los-angeles-century-city.jpg` : campus de Century City du Lycée Français de Los Angeles. Photo Cbl62, Wikimedia Commons (File:Lycee Francais de Los Angeles.JPG), CC BY-SA 3.0.
 - `lycee-lyautey-casablanca-batiment.jpg` : un bâtiment d'enseignement du lycée Lyautey, Casablanca (recadré). Photo Otomechatte, Wikimedia Commons (File:Ly lyautey.JPG), domaine public.
 - `grand-lycee-franco-libanais-entree.jpg` : entrée du Grand Lycée Franco-Libanais, Achrafieh, Beyrouth (recadrée). Photo Patrice Bon, Wikimedia Commons (File:Grand Lycée Franco - Libanais - Achrafieh.jpg), CC0.
+- `college-stanislas-montreal-1942.jpg` : le bâtiment du Collège Stanislas, avenue Dollard, Outremont, août 1942. Photo Conrad Poirier, BAnQ, via Wikimedia Commons (File:Building. Stanislas College (Dollard Ave. Outremont) BAnQ P48S1P07400.jpg), domaine public.
