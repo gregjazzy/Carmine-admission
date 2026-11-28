@@ -95,6 +95,7 @@ export const ECOLES = {
   'harrow-pekin': { grille: 'int', fr: 'à Harrow Pékin', en: 'Harrow Beijing', cles: ['harrow-pekin', 'harrow-beijing'] },
   'cis-hong-kong': { grille: 'int', fr: 'à Chinese International School', en: 'Chinese International School', cles: ['cis-hong-kong'] },
   'keystone-academy': { grille: 'int', fr: 'à Keystone Academy', en: 'Keystone Academy', cles: ['keystone-academy'] },
+  'nlcs-jeju': { grille: 'int', fr: 'à NLCS Jeju', en: 'NLCS Jeju', cles: ['nlcs-jeju'] },
   'edinburgh-academy': { grille: 'int', fr: "à l'Edinburgh Academy", en: 'the Edinburgh Academy', cles: ['edinburgh-academy'] },
   'lycee-charles-de-gaulle': { grille: 'fr', fr: 'au Lycée Charles de Gaulle de Londres', en: 'the Lycée Charles de Gaulle in London', cles: ['charles-de-gaulle'] },
   'phillips-exeter': { grille: 'us', fr: 'à Phillips Exeter', en: 'Phillips Exeter', cles: ['exeter'] },

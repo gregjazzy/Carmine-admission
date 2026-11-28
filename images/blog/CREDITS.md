@@ -904,3 +904,4 @@ nashville-skyline-cumberland-river.jpg — Illustration : le centre de Nashville
 - `harrow-pekin-hegezhuang.jpg` : entrée du campus de Hegezhuang, Harrow Pékin. Photo N509FZ, Wikimedia Commons (File:Harrow Beijing Hegezhuang Campus (20250408161454).jpg), CC BY-SA 4.0.
 - `cis-hong-kong-braemar-hill.jpg` : Chinese International School, Braemar Hill, Hong Kong. Photo Wpcpey, Wikimedia Commons (File:Chinese International School 2018.jpg), CC BY-SA 4.0.
 - `keystone-academy-pekin.jpg` : entrée de Keystone Academy, Shunyi, Pékin. Photo N509FZ, Wikimedia Commons (File:Keystone Academy (20231016130820).jpg), CC BY-SA 4.0.
+- `nlcs-jeju-campus.jpg` : centre des arts de NLCS Jeju, Corée du Sud. Photo Jupiter0401, Wikimedia Commons (File:NLCS Jeju PAC.jpg), CC BY-SA 4.0.
