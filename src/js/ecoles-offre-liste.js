@@ -64,6 +64,7 @@ export const ECOLES = {
   'sydney-grammar': { grille: 'int', fr: 'à la Sydney Grammar School', en: 'Sydney Grammar School', cles: ['sydney-grammar'] },
   'kcs-wimbledon': { grille: 'int', fr: "à King's College School, à Wimbledon", en: "King's College School, Wimbledon", cles: ['kcs-wimbledon', 'kings-college-school-wimbledon'] },
   'ucs-hampstead': { grille: 'int', fr: 'à UCS Hampstead', en: 'UCS Hampstead', cles: ['ucs-hampstead'] },
+  'dulwich-singapore': { grille: 'int', fr: 'à Dulwich College (Singapore)', en: 'Dulwich College (Singapore)', cles: ['dulwich-college-singapore', 'dulwich-college-singapour'] },
   'edinburgh-academy': { grille: 'int', fr: "à l'Edinburgh Academy", en: 'the Edinburgh Academy', cles: ['edinburgh-academy'] },
   'lycee-charles-de-gaulle': { grille: 'fr', fr: 'au Lycée Charles de Gaulle de Londres', en: 'the Lycée Charles de Gaulle in London', cles: ['charles-de-gaulle'] },
   'phillips-exeter': { grille: 'us', fr: 'à Phillips Exeter', en: 'Phillips Exeter', cles: ['exeter'] },
