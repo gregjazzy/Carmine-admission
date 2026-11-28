@@ -99,6 +99,7 @@ export const ECOLES = {
   'branksome-hall-asia': { grille: 'int', fr: 'à Branksome Hall Asia', en: 'Branksome Hall Asia', cles: ['branksome-hall-asia'] },
   'benenden': { grille: 'int', fr: 'à Benenden', en: 'Benenden', cles: ['benenden'] },
   'st-pauls-girls-school': { grille: 'int', fr: "à St Paul's Girls' School", en: "St Paul's Girls' School", cles: ['st-pauls-girls-school'] },
+  'bute-house': { grille: 'int', fr: 'à Bute House', en: 'Bute House', cles: ['bute-house'] },
   'edinburgh-academy': { grille: 'int', fr: "à l'Edinburgh Academy", en: 'the Edinburgh Academy', cles: ['edinburgh-academy'] },
   'lycee-charles-de-gaulle': { grille: 'fr', fr: 'au Lycée Charles de Gaulle de Londres', en: 'the Lycée Charles de Gaulle in London', cles: ['charles-de-gaulle'] },
   'phillips-exeter': { grille: 'us', fr: 'à Phillips Exeter', en: 'Phillips Exeter', cles: ['exeter'] },
