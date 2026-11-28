@@ -91,6 +91,7 @@ export const ECOLES = {
   'bronx-science': { grille: 'int', fr: 'à Bronx Science', en: 'Bronx Science', cles: ['bronx-science'] },
   'brooklyn-tech': { grille: 'int', fr: 'à Brooklyn Tech', en: 'Brooklyn Tech', cles: ['brooklyn-tech'] },
   'thomas-jefferson': { grille: 'us', fr: 'à Thomas Jefferson (TJHSST)', en: 'Thomas Jefferson (TJHSST)', cles: ['tjhsst', 'thomas-jefferson'] },
+  'oxford-academy': { grille: 'us', fr: 'à Oxford Academy (Cypress)', en: 'Oxford Academy (Cypress)', cles: ['oxford-academy'] },
   'ncssm': { grille: 'us', fr: 'à la NCSSM', en: 'NCSSM', cles: ['ncssm'] },
   'imsa': { grille: 'us', fr: "à l'IMSA", en: 'IMSA', cles: ['imsa'] },
   'bergen-county-academies': { grille: 'int', fr: 'aux Bergen County Academies', en: 'Bergen County Academies', cles: ['bergen-county-academies'] },
