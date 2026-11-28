@@ -870,3 +870,4 @@ lady-eleanor-holles-hanworth-road-hampton.jpg — Hanworth Road, Hampton, rue de
 rgs-newcastle-eskdale-terrace.jpg — Royal Grammar School, Eskdale Terrace, Jesmond, Newcastle upon Tyne. Geoff Holland, Wikimedia Commons / geograph.org.uk (File:Royal Grammar School, Eskdale Terrace, Newcastle Upon Tyne - geograph.org.uk - 8039884.jpg), CC BY-SA 2.0.
 rgs-guildford-old-building.jpg — Old Building de la Royal Grammar School, High Street, Guildford. Phillip Griffith, Wikimedia Commons (File:RGS Guildford, Old Building in 2013.jpg), CC BY-SA 4.0.
 sydney-grammar-college-street.jpg — Façade de la Sydney Grammar School sur College Street, Sydney. Shkuru Afshar, Wikimedia Commons (File:Sydney Grammar School-Front view.jpg), CC BY-SA 4.0.
+kcs-wimbledon-great-hall.jpg — Façade du Great Hall de King's College School, Southside, Wimbledon Common. Edwardx, Wikimedia Commons (File:Great Hall range, King's College School, Wimbledon 01.jpg), CC BY-SA 4.0.
