@@ -891,3 +891,4 @@ durham-academy-campus-sign.jpg — Panneau de Durham Academy sur le campus de la
 nashville-skyline-cumberland-river.jpg — Illustration : le centre de Nashville (Tennessee) au bord de la Cumberland ; ce n'est pas l'école. Kaldari, Wikimedia Commons (File:Nashville skyline 2009.jpg), domaine public.
 
 - `lycee-francais-los-angeles-century-city.jpg` : campus de Century City du Lycée Français de Los Angeles. Photo Cbl62, Wikimedia Commons (File:Lycee Francais de Los Angeles.JPG), CC BY-SA 3.0.
+- `lycee-lyautey-casablanca-batiment.jpg` : un bâtiment d'enseignement du lycée Lyautey, Casablanca (recadré). Photo Otomechatte, Wikimedia Commons (File:Ly lyautey.JPG), domaine public.
