@@ -80,6 +80,7 @@ export const ECOLES = {
   'st-paul-academy': { grille: 'int', fr: 'à St. Paul Academy', en: 'St. Paul Academy', cles: ['st-paul-academy'] },
   'micds': { grille: 'int', fr: 'à MICDS', en: 'MICDS', cles: ['micds'] },
   'durham-academy': { grille: 'int', fr: 'à Durham Academy', en: 'Durham Academy', cles: ['durham-academy'] },
+  'harpeth-hall': { grille: 'int', fr: 'à Harpeth Hall', en: 'Harpeth Hall', cles: ['harpeth-hall'] },
   'edinburgh-academy': { grille: 'int', fr: "à l'Edinburgh Academy", en: 'the Edinburgh Academy', cles: ['edinburgh-academy'] },
   'lycee-charles-de-gaulle': { grille: 'fr', fr: 'au Lycée Charles de Gaulle de Londres', en: 'the Lycée Charles de Gaulle in London', cles: ['charles-de-gaulle'] },
   'phillips-exeter': { grille: 'us', fr: 'à Phillips Exeter', en: 'Phillips Exeter', cles: ['exeter'] },
