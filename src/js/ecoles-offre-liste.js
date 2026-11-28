@@ -59,6 +59,7 @@ export const ECOLES = {
   'downe-house': { grille: 'int', fr: 'à Downe House', en: 'Downe House', cles: ['downe-house'] },
   'godolphin-and-latymer': { grille: 'int', fr: 'à Godolphin and Latymer', en: 'Godolphin and Latymer', cles: ['godolphin'] },
   'lady-eleanor-holles': { grille: 'int', fr: 'à Lady Eleanor Holles', en: 'Lady Eleanor Holles', cles: ['lady-eleanor-holles'] },
+  'rgs-newcastle': { grille: 'int', fr: 'à la Royal Grammar School de Newcastle', en: 'the Royal Grammar School Newcastle', cles: ['rgs-newcastle'] },
   'edinburgh-academy': { grille: 'int', fr: "à l'Edinburgh Academy", en: 'the Edinburgh Academy', cles: ['edinburgh-academy'] },
   'lycee-charles-de-gaulle': { grille: 'fr', fr: 'au Lycée Charles de Gaulle de Londres', en: 'the Lycée Charles de Gaulle in London', cles: ['charles-de-gaulle'] },
   'phillips-exeter': { grille: 'us', fr: 'à Phillips Exeter', en: 'Phillips Exeter', cles: ['exeter'] },
