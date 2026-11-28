@@ -864,3 +864,4 @@ westminster-school-college.jpg — College, maison des King's Scholars, Westmins
 hotchkiss-main-building.jpg — Bâtiment principal de The Hotchkiss School, Lakeville (Connecticut). Adrien Delessert, Wikimedia Commons (File:Hotchkiss main building img1.jpg), CC BY-SA 2.5.
 lawrenceville-memorial-hall.jpg — Memorial Hall, The Lawrenceville School, Lawrenceville (New Jersey). Daderot, Wikimedia Commons (File:Memorial Hall, Lawrenceville School (Lawrenceville, NJ).JPG), CC BY-SA 3.0.
 st-pauls-school-pond-winter.jpg — St. Paul's School, Concord (New Hampshire), bâtiments au bord de l'étang en hiver. Derek Thomson, Wikimedia Commons (File:Reflection Of School (Unsplash).jpg), CC0.
+leysin-american-school-belle-epoque.jpg — Campus Belle Époque de Leysin American School, Leysin (Suisse). LAS, Wikimedia Commons (File:Belle Epoque Campus.jpg), CC BY-SA 3.0.

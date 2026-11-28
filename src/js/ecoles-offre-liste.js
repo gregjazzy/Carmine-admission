@@ -46,6 +46,7 @@ export const ECOLES = {
   'zuoz': { grille: 'int', fr: 'au Lyceum Alpinum Zuoz', en: 'Lyceum Alpinum Zuoz', cles: ['zuoz'] },
   'beau-soleil': { grille: 'int', fr: 'au Collège Beau Soleil', en: 'Collège Beau Soleil', cles: ['beau-soleil'] },
   'tasis': { grille: 'int', fr: 'à TASIS', en: 'TASIS', cles: ['tasis'] },
+  'leysin': { grille: 'int', fr: 'à Leysin American School', en: 'Leysin American School', cles: ['leysin'] },
   'eton': { grille: 'int', fr: 'à Eton College', en: 'Eton College', cles: ['eton'] },
   'wycombe-abbey': { grille: 'int', fr: 'à Wycombe Abbey', en: 'Wycombe Abbey', cles: ['wycombe-abbey'] },
   'north-london-collegiate': { grille: 'int', fr: 'à North London Collegiate School', en: 'North London Collegiate School', cles: ['north-london-collegiate', 'nlcs'] },
