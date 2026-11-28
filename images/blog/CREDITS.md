@@ -897,3 +897,4 @@ nashville-skyline-cumberland-river.jpg — Illustration : le centre de Nashville
 - `campus-international-valbonne-vue-aerienne.jpg` : vue aérienne du Campus international de Valbonne, Sophia Antipolis. Photo Olivier Cleynen, Wikimedia Commons (File:Centre International de Valbonne (CIV) 02.jpg), CC BY 4.0.
 - `lyon-panorama-fourviere-rhone.jpg` : Lyon vu de Fourvière (illustration, ce n'est pas l'école). Photo Geoprofi Lars, Wikimedia Commons (File:Panorama of Lyon 2019-03-11.jpg), CC BY-SA 4.0.
 - `beyrouth-mont-liban-vue.jpg` : Beyrouth avec les montagnes en arrière-plan (illustration, ce n'est pas l'école). Photo Vyacheslav Argenberg, Wikimedia Commons (File:Beirut skyline, Beirut, Lebanon.jpg), CC BY 4.0.
+- `neuilly-hotel-de-ville-carte-postale.jpg` : hôtel de ville de Neuilly-sur-Seine, carte postale vers 1900 (illustration, ce n'est pas l'école). Archives départementales des Hauts-de-Seine (9FI-NEU 507), via Wikimedia Commons, Licence Ouverte.

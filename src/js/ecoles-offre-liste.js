@@ -88,6 +88,7 @@ export const ECOLES = {
   'campus-international-valbonne': { grille: 'fr', fr: 'au Campus international de Valbonne', en: 'the Campus international de Valbonne', cles: ['campus-international-valbonne'] },
   'csi-lyon': { grille: 'fr', fr: 'à la Cité scolaire internationale de Lyon', en: 'the Cité scolaire internationale de Lyon', cles: ['csi-lyon'] },
   'louise-wegmann': { grille: 'fr', fr: 'au Collège Louise Wegmann', en: 'the Collège Louise Wegmann', cles: ['louise-wegmann'] },
+  'marymount-paris': { grille: 'int', fr: 'à Marymount International School Paris', en: 'Marymount International School Paris', cles: ['marymount-paris'] },
   'edinburgh-academy': { grille: 'int', fr: "à l'Edinburgh Academy", en: 'the Edinburgh Academy', cles: ['edinburgh-academy'] },
   'lycee-charles-de-gaulle': { grille: 'fr', fr: 'au Lycée Charles de Gaulle de Londres', en: 'the Lycée Charles de Gaulle in London', cles: ['charles-de-gaulle'] },
   'phillips-exeter': { grille: 'us', fr: 'à Phillips Exeter', en: 'Phillips Exeter', cles: ['exeter'] },
