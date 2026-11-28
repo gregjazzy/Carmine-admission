@@ -895,3 +895,4 @@ nashville-skyline-cumberland-river.jpg — Illustration : le centre de Nashville
 - `grand-lycee-franco-libanais-entree.jpg` : entrée du Grand Lycée Franco-Libanais, Achrafieh, Beyrouth (recadrée). Photo Patrice Bon, Wikimedia Commons (File:Grand Lycée Franco - Libanais - Achrafieh.jpg), CC0.
 - `college-stanislas-montreal-1942.jpg` : le bâtiment du Collège Stanislas, avenue Dollard, Outremont, août 1942. Photo Conrad Poirier, BAnQ, via Wikimedia Commons (File:Building. Stanislas College (Dollard Ave. Outremont) BAnQ P48S1P07400.jpg), domaine public.
 - `campus-international-valbonne-vue-aerienne.jpg` : vue aérienne du Campus international de Valbonne, Sophia Antipolis. Photo Olivier Cleynen, Wikimedia Commons (File:Centre International de Valbonne (CIV) 02.jpg), CC BY 4.0.
+- `lyon-panorama-fourviere-rhone.jpg` : Lyon vu de Fourvière (illustration, ce n'est pas l'école). Photo Geoprofi Lars, Wikimedia Commons (File:Panorama of Lyon 2019-03-11.jpg), CC BY-SA 4.0.
