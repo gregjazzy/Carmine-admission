@@ -907,3 +907,4 @@ nashville-skyline-cumberland-river.jpg — Illustration : le centre de Nashville
 - `nlcs-jeju-campus.jpg` : centre des arts de NLCS Jeju, Corée du Sud. Photo Jupiter0401, Wikimedia Commons (File:NLCS Jeju PAC.jpg), CC BY-SA 4.0.
 - `branksome-hall-asia-jeju.jpg` : campus de Branksome Hall Asia, Jeju (recadré). Photo Bha jeju, Wikimedia Commons (File:Branksome Hall Asia.JPG), CC BY-SA 3.0.
 - `benenden-hemsted-house.jpg` : Hemsted House, bâtiment principal de Benenden School, Kent. Photo Marathon, Wikimedia Commons / Geograph (File:Hemsted House, Benenden School - geograph.org.uk - 3526107.jpg), CC BY-SA 2.0.
+- `st-pauls-girls-school-brook-green.jpg` : St Paul's Girls' School, Brook Green, Londres. Photo Edwardx, Wikimedia Commons (File:St Paul's Girls' School, London 01.JPG), CC BY-SA 3.0.
