@@ -10,6 +10,7 @@ import {
   estPageCours, sansLecture, rendusGoogle, estPageGreg, formulaireDetail, estEtapeFormulaire, etape, CHAMPS,
 } from './audience-calcul.js';
 import { exclureCeNavigateur, MARQUE_EXCLUSION } from '../audience.js';
+import { ECOLES, ecoleDeLArticle } from '../ecoles-offre-liste.js';
 import '../../css/audience.css';
 
 const app = document.getElementById('portal-app');
@@ -352,6 +353,93 @@ function lignesGoogle(google, vs, clients, site) {
   });
 }
 
+/**
+ * Ce qu'il faut faire sur une page, d'après ses chiffres. Une seule action,
+ * la plus utile ; score = ce qu'on peut espérer gagner (pour classer).
+ */
+function actionPour(p) {
+  const article = /\/(blog|conseils|advice)\//.test(p.page);
+  if (p.formulaires >= 2 || p.clients >= 1) {
+    return { code: 'phare', texte: 'Page qui rapporte : la mettre en avant (lien depuis l’accueil, liens internes, version dans l’autre langue, lien extérieur).', score: 1000 + p.formulaires * 100 + p.impressions / 10 };
+  }
+  if (p.impressions >= 100 && p.position && p.position <= 10 && p.ctr < 0.01) {
+    return { code: 'titre', texte: `Vue ${nb(p.impressions)} fois en 1re page mais peu cliquée : réécrire le titre et la description pour donner envie.`, score: p.impressions };
+  }
+  if (p.impressions >= 100 && p.position > 10 && p.position <= 25) {
+    return { code: 'page2', texte: `En page 2 de Google (position ${p.position.toFixed(0)}) : enrichir l’article et ajouter des liens depuis les pages proches.`, score: p.impressions * 0.6 };
+  }
+  if (article && p.visites >= 20 && p.formulaires === 0) {
+    return { code: 'offre', texte: `${nb(p.visites)} visites, aucune demande : ajouter l’offre et un appel à écrire au milieu de l’article.`, score: p.visites * 3 };
+  }
+  return null;
+}
+const ETIQUETTES_ACTION = { phare: 'À mettre en avant', titre: 'Titre à revoir', page2: 'Presque en 1re page', offre: 'Ajouter l’offre' };
+
+function blocActions(lignes) {
+  const a = lignes.map((p) => ({ p, a: actionPour(p) })).filter((x) => x.a)
+    .sort((x, y) => y.a.score - x.a.score).slice(0, 12);
+  if (!a.length) return '';
+  return `
+    <h3 class="aud-sous-titre">À faire en priorité</h3>
+    <ol class="aud-actions">${a.map(({ p, a: x }) => `
+      <li><span class="aud-action aud-action--${x.code}">${esc(ETIQUETTES_ACTION[x.code])}</span>
+        ${lienPage(p.page)} — ${esc(x.texte)}</li>`).join('')}</ol>`;
+}
+
+/* Sujets : l'école de l'article (liste des offres), sinon un thème. */
+const THEMES = [
+  [/(^|-)(sat|act)(-|$)/, 'SAT et tests américains'],
+  [/ivy|harvard|stanford|mit-|columbia|yale|princeton|common-app|universites-americaines|us-universit|early-decision/, 'Universités américaines'],
+  [/oxford|cambridge|oxbridge|ucas|lse|imperial|tmua|esat|mat-pat|tsa/, 'Universités britanniques'],
+  [/epfl|eth-|bocconi|delft|mcgill|toronto-universit|ie-university/, 'Universités européennes et Canada'],
+  [/prepa|cpes|mpsi|pcsi|bcpst|ecg|ginette|parcoursup|polytechnique|centrale|sciences-po/, 'Prépas, grandes écoles, Parcoursup'],
+  [/internat|boarding/, 'Internats'],
+  [/ib-|-ib$|baccalaureat|bfi|bac-/, 'IB et bac'],
+  [/olympiade|concours-general|kangourou|animath/, 'Olympiades et concours'],
+  [/cours-|maths|math-|physique|tutor/, 'Cours de maths et physique'],
+];
+function sujetDe(page) {
+  if (estPageGreg(page) && !/\/(conseils|advice)\//.test(page)) return 'gregmittelette.com : pages du site';
+  if (!estPageGreg(page) && !/\/blog\//.test(page)) return 'Carmine : pages du site';
+  const code = ecoleDeLArticle(page);
+  const nom = page.split('/').pop();
+  const t = THEMES.find(([re]) => re.test(nom));
+  // « paris » n'est qu'un groupe de repli : un thème précis (SAT à Paris…) l'emporte.
+  if (code && ECOLES[code] && !(code === 'paris' && t)) {
+    return code === 'paris' ? 'Écoles de Paris (comparatifs)' : (ECOLES[code].en || code).replace(/^the /, '');
+  }
+  return t ? t[1] : 'Autres articles';
+}
+
+function blocSujets(lignes) {
+  const m = new Map();
+  for (const p of lignes) {
+    const s = sujetDe(p.page);
+    const x = m.get(s) || { sujet: s, pages: 0, impressions: 0, clics: 0, visites: 0, formulaires: 0, clients: 0 };
+    x.pages += 1; x.impressions += p.impressions; x.clics += p.clics; x.visites += p.visites;
+    x.formulaires += p.formulaires; x.clients += p.clients;
+    m.set(s, x);
+  }
+  const sujets = [...m.values()].filter((x) => x.impressions || x.visites)
+    .sort((a, b) => b.formulaires - a.formulaires || b.clients - a.clients || b.impressions - a.impressions).slice(0, 25);
+  if (!sujets.length) return '';
+  const verdict = (x) => {
+    if (x.formulaires >= 2 || x.clients) return ['phare', 'Rapporte : écrire plus sur ce sujet'];
+    if (x.impressions >= 500 && !x.formulaires) return ['titre', 'Attire, mais personne n’écrit : revoir les offres de ces pages'];
+    if (x.formulaires === 1) return ['page2', 'Une demande : à surveiller'];
+    return null;
+  };
+  return `
+    <h3 class="aud-sous-titre">Sujets qui rapportent</h3>
+    <div class="aud-scroll"><table class="files-table aud-table">
+      <thead><tr><th>Sujet</th><th>Pages</th><th>Impressions</th><th>Clics</th><th>Visites</th><th>Formulaires</th><th>Clients</th><th>Verdict</th></tr></thead>
+      <tbody>${sujets.map((x) => { const v = verdict(x); return `
+        <tr><td>${esc(x.sujet)}</td><td>${nb(x.pages)}</td><td>${nb(x.impressions)}</td><td>${nb(x.clics)}</td>
+          <td>${nb(x.visites)}</td><td>${x.formulaires ? `<b>${nb(x.formulaires)}</b>` : '0'}</td><td>${x.clients ? `<b>${nb(x.clients)}</b>` : '0'}</td>
+          <td>${v ? `<span class="aud-action aud-action--${v[0]}">${esc(v[1])}</span>` : ''}</td></tr>`; }).join('')}</tbody>
+    </table></div>`;
+}
+
 function blocGoogle(google, vs, clients, site) {
   if (google === null) {
     return '<div class="empty-state">Les chiffres de Google ne sont pas encore branchés (table carmine_gsc absente).</div>';
@@ -361,17 +449,20 @@ function blocGoogle(google, vs, clients, site) {
       <button type="button" class="lien-nu" id="gsc-historique">Récupérer l'historique de Google</button>
       <span id="gsc-historique-msg"></span></div>`;
   }
-  const lignes = lignesGoogle(google, vs, clients, site)
+  const toutes = lignesGoogle(google, vs, clients, site);
+  const lignes = toutes
     .sort((a, b) => b[triGoogle] - a[triGoogle] || b.impressions - a.impressions).slice(0, 80);
   const pctG = (x) => `${(x * 100).toFixed(1).replace('.', ',')} %`;
   return `
+    ${blocActions(toutes)}
+    ${blocSujets(toutes)}
     <p class="aud-note">Impressions et clics : Search Console, 2 à 3 jours de retard. Visites et formulaires : mesure du site.
       « Formulaires » compte les visites passées par la page qui ont ensuite écrit. Clients : tableau des demandes.
       Trier par : ${TRIS_GOOGLE.map(([k, nom]) => `<button type="button" class="lien-nu gsc-tri${k === triGoogle ? ' is-on' : ''}" data-tri="${k}">${esc(nom)}</button>`).join(' · ')}</p>
     <div class="aud-scroll"><table class="files-table aud-table">
       <thead><tr>
         <th>Page</th><th>Impressions</th><th>Clics</th><th>Taux de clic</th><th>Position</th>
-        <th>Visites</th><th>Formulaires</th><th>Form. / 1 000 impr.</th><th>Clients</th>
+        <th>Visites</th><th>Formulaires</th><th>Form. / 1 000 impr.</th><th>Clients</th><th>À faire</th>
       </tr></thead>
       <tbody>${lignes.map((p) => `
         <tr>
@@ -384,6 +475,7 @@ function blocGoogle(google, vs, clients, site) {
           <td>${p.formulaires ? `<b>${nb(p.formulaires)}</b>` : '0'}</td>
           <td>${p.impressions && p.formulaires ? p.parMille.toFixed(2).replace('.', ',') : '—'}</td>
           <td>${p.clients ? `<b>${nb(p.clients)}</b>` : '0'}</td>
+          <td>${(() => { const x = actionPour(p); return x ? `<span class="aud-action aud-action--${x.code}" title="${esc(x.texte)}">${esc(ETIQUETTES_ACTION[x.code])}</span>` : ''; })()}</td>
         </tr>`).join('')}</tbody>
     </table></div>`;
 }
