@@ -16,11 +16,11 @@ const app = document.getElementById('portal-app');
 
 const ETATS = [
   ['À répondre', 'rouge'], ['Sans réponse de Greg', 'rouge'], ['En cours', 'orange'], ['Appel fixé', 'bleu'],
-  ['Proposition envoyée', 'bleu'], ['Cours fixé', 'vert'], ['Client', 'vert'], ['Perdu', 'gris'], ['Hors offre', 'gris'],
+  ['Proposition envoyée', 'bleu'], ['Cours fixé', 'vert'], ['Client', 'vert'], ['Prestation terminée', 'gris'], ['Perdu', 'gris'], ['Hors offre', 'gris'],
 ];
 const COULEUR = Object.fromEntries(ETATS);
 const ALERTE = new Set(['À répondre', 'Sans réponse de Greg']);
-const CLOS = new Set(['Client', 'Perdu', 'Hors offre']);
+const CLOS = new Set(['Client', 'Prestation terminée', 'Perdu', 'Hors offre']);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -101,7 +101,7 @@ function rendu() {
     <div class="portal__inner">
       <div class="admin-bar"><h1>Demandes</h1></div>
       <p class="aud-note">Chaque formulaire envoyé sur carmine-admission.com ou gregmittelette.com arrive ici tout seul.
-        Change l'état ou la note : c'est enregistré tout de suite. Une demande passée en Client, Perdu ou Hors offre,
+        Change l'état ou la note : c'est enregistré tout de suite. Une demande passée en Client, Prestation terminée, Perdu ou Hors offre,
         ou retirée du suivi, quitte la liste.</p>
       <div class="dm-puces" role="group" aria-label="Filtrer par état">${puces()}</div>
       <div class="dm-filtres">

@@ -24,7 +24,7 @@ create table if not exists carmine_demandes (
   provenance  text check (char_length(provenance) <= 300),
   statut      text not null default 'À répondre' check (statut in (
                 'À répondre', 'Sans réponse de Greg', 'En cours', 'Appel fixé',
-                'Proposition envoyée', 'Cours fixé', 'Client', 'Perdu', 'Hors offre')),
+                'Proposition envoyée', 'Cours fixé', 'Client', 'Prestation terminée', 'Perdu', 'Hors offre')),
   reponse     text check (char_length(reponse) <= 100),
   note        text check (char_length(note) <= 2000),
   retire      boolean not null default false,
@@ -53,3 +53,9 @@ create policy "admin suit les demandes" on carmine_demandes
 drop policy if exists "admin efface les demandes" on carmine_demandes;
 create policy "admin efface les demandes" on carmine_demandes
   for delete using (carmine_is_admin());
+
+-- 29 nov. 2026 : état « Prestation terminée » (client dont l'accompagnement est fini).
+alter table carmine_demandes drop constraint if exists carmine_demandes_statut_check;
+alter table carmine_demandes add constraint carmine_demandes_statut_check check (statut in (
+  'À répondre', 'Sans réponse de Greg', 'En cours', 'Appel fixé',
+  'Proposition envoyée', 'Cours fixé', 'Client', 'Prestation terminée', 'Perdu', 'Hors offre'));
