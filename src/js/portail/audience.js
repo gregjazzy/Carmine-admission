@@ -305,11 +305,13 @@ function blocEclairs(n, affichees, jours, site = 'carmine') {
 /* ── Pages dans Google (carmine_gsc, supabase-gsc.sql) ───────── */
 
 /** Chiffres de Google depuis un jour (AAAA-MM-JJ), sommés par page. null si la table manque. */
-async function chargerGoogle(depuisJour) {
+async function chargerGoogle(depuisJour, avantJour = null) {
   const parPageG = new Map();
   for (let de = 0; de < 500000; de += 1000) {
-    const { data, error } = await supabase.from('carmine_gsc')
-      .select('page, impressions, clics, position').gte('jour', depuisJour).order('jour').order('page').range(de, de + 999);
+    let q = supabase.from('carmine_gsc')
+      .select('page, impressions, clics, position').gte('jour', depuisJour);
+    if (avantJour) q = q.lt('jour', avantJour);
+    const { data, error } = await q.order('jour').order('page').range(de, de + 999);
     if (error) return null;
     for (const l of data) {
       const x = parPageG.get(l.page) || { page: l.page, impressions: 0, clics: 0, pos: 0 };
@@ -321,13 +323,21 @@ async function chargerGoogle(depuisJour) {
   return parPageG;
 }
 
-/** Clients (tableau des demandes) par page d'arrivée, depuis une date. */
+/** Tableau des demandes, par page d'arrivée, depuis une date : clients et demandes hors offre. */
 async function chargerClients(depuis) {
   const { data, error } = await supabase.from('carmine_demandes')
-    .select('entree').eq('statut', 'Client').gte('cree_le', depuis);
-  const m = new Map();
-  if (!error) for (const d of data) if (d.entree) m.set(d.entree, (m.get(d.entree) || 0) + 1);
-  return m;
+    .select('entree, statut').in('statut', ['Client', 'Hors offre']).gte('cree_le', depuis);
+  const clients = new Map();
+  const horsOffre = new Map();
+  if (!error) {
+    for (const d of data) {
+      if (!d.entree) continue;
+      const m = d.statut === 'Client' ? clients : horsOffre;
+      m.set(d.entree, (m.get(d.entree) || 0) + 1);
+    }
+  }
+  clients.horsOffre = horsOffre;
+  return clients;
 }
 
 const TRIS_GOOGLE = [
@@ -336,54 +346,101 @@ const TRIS_GOOGLE = [
 ];
 let triGoogle = 'impressions';
 
-function lignesGoogle(google, vs, clients, site) {
+const IA = /chatgpt|gemini|perplexity|claude|copilot|mistral|deepseek|duck\.ai/i;
+
+function lignesGoogle(google, vs, clients, site, avant = null) {
   const pages = new Map(parPage(vs).map((p) => [p.page, p]));
+  const ia = new Map();
+  for (const v of vs) {
+    const entree = v.pages[0] && v.pages[0].page;
+    if (entree && IA.test(v.source?.nom || '')) ia.set(entree, (ia.get(entree) || 0) + 1);
+  }
   const cles = new Set([...google.keys(), ...pages.keys()]);
   return [...cles].filter((p) => garderSite(site)({ page: p })).map((page) => {
     const g = google.get(page) || { impressions: 0, clics: 0, pos: 0 };
-    const a = pages.get(page) || { visites: 0, versFormulaire: 0 };
+    const a = pages.get(page) || { visites: 0, versFormulaire: 0, versCours: 0, entrees: 0, lectureMoy: null, dureeMoy: null };
+    const av = avant && avant.get(page);
     return {
       page, impressions: g.impressions, clics: g.clics,
       ctr: g.impressions ? g.clics / g.impressions : 0,
       position: g.impressions ? g.pos / g.impressions : null,
-      visites: a.visites, formulaires: a.versFormulaire,
+      visites: a.visites, entrees: a.entrees, formulaires: a.versFormulaire, versCours: a.versCours,
+      lecture: a.lectureMoy, duree: a.dureeMoy,
       parMille: g.impressions ? (a.versFormulaire / g.impressions) * 1000 : 0,
       clients: clients.get(page) || 0,
+      horsOffre: (clients.horsOffre && clients.horsOffre.get(page)) || 0,
+      ia: ia.get(page) || 0,
+      avantImpressions: av ? av.impressions : null,
+      avantPosition: av && av.impressions ? av.pos / av.impressions : null,
     };
   });
 }
 
 /**
- * Ce qu'il faut faire sur une page, d'après ses chiffres. Une seule action,
- * la plus utile ; score = ce qu'on peut espérer gagner (pour classer).
+ * Diagnostic d'une page : tous les constats qui s'appliquent, chacun avec ce
+ * qu'il faut faire. score = ce qu'on peut espérer gagner (pour classer).
+ * Familles : google (se faire voir et cliquer), lecture (garder le lecteur),
+ * conversion (le faire écrire), ia (assistants), alerte (évolution).
  */
-function actionPour(p) {
+function diagnostics(p) {
+  const d = [];
   const article = /\/(blog|conseils|advice)\//.test(p.page);
-  if (p.formulaires >= 2 || p.clients >= 1) {
-    return { code: 'phare', texte: 'Page qui rapporte : la mettre en avant (lien depuis l’accueil, liens internes, version dans l’autre langue, lien extérieur).', score: 1000 + p.formulaires * 100 + p.impressions / 10 };
-  }
-  if (p.impressions >= 100 && p.position && p.position <= 10 && p.ctr < 0.01) {
-    return { code: 'titre', texte: `Vue ${nb(p.impressions)} fois en 1re page mais peu cliquée : réécrire le titre et la description pour donner envie.`, score: p.impressions };
-  }
-  if (p.impressions >= 100 && p.position > 10 && p.position <= 25) {
-    return { code: 'page2', texte: `En page 2 de Google (position ${p.position.toFixed(0)}) : enrichir l’article et ajouter des liens depuis les pages proches.`, score: p.impressions * 0.6 };
-  }
-  if (article && p.visites >= 20 && p.formulaires === 0) {
-    return { code: 'offre', texte: `${nb(p.visites)} visites, aucune demande : ajouter l’offre et un appel à écrire au milieu de l’article.`, score: p.visites * 3 };
-  }
-  return null;
+  const pos = p.position;
+  const pct0 = (x) => `${Math.round(x)} %`;
+  const ajoute = (code, famille, texte, score) => d.push({ code, famille, texte, score });
+
+  // Conversion
+  if (p.formulaires >= 2 || p.clients >= 1) ajoute('phare', 'conversion', `Page qui rapporte (${nb(p.formulaires)} demande${p.formulaires > 1 ? 's' : ''}${p.clients ? `, ${nb(p.clients)} client${p.clients > 1 ? 's' : ''}` : ''}) : la mettre en avant (accueil, liens internes, version dans l’autre langue, lien extérieur) et écrire d’autres articles sur ce sujet.`, 1000 + p.formulaires * 100 + p.clients * 300);
+  if (p.formulaires >= 2 && !p.clients) ajoute('sansclient', 'conversion', `${nb(p.formulaires)} demandes, aucun client : relire ce que la page promet (offre, prix, public) et la façon dont tu as répondu à ces familles.`, 600 + p.formulaires * 50);
+  if (p.horsOffre) ajoute('horsoffre', 'conversion', `${nb(p.horsOffre)} demande${p.horsOffre > 1 ? 's' : ''} hors offre : dire clairement sur la page à qui s’adresse ton accompagnement (et ce que tu ne fais pas).`, 150 * p.horsOffre);
+  if (article && p.visites >= 20 && !p.formulaires) ajoute('offre', 'conversion', `${nb(p.visites)} visites, aucune demande : placer l’offre et un appel à écrire au milieu de l’article, pas seulement en bas.`, p.visites * 3);
+
+  // Lecture
+  if (p.visites >= 15 && p.lecture != null && p.lecture < 35) ajoute('lecture', 'lecture', `Lue à ${pct0(p.lecture)} en moyenne : le début ne répond pas à ce que la personne cherchait. Donner la réponse dès le premier paragraphe.`, p.visites * 2);
+  if (p.visites >= 15 && p.lecture != null && p.lecture >= 60 && !p.versCours && !p.formulaires) ajoute('impasse', 'lecture', `Lue jusqu’au bout (${pct0(p.lecture)}) mais personne ne va plus loin : ajouter des liens vers l’offre et vers les articles voisins.`, p.visites * 2.5);
+  if (p.visites >= 15 && p.duree != null && p.duree < 15) ajoute('fuite', 'lecture', `Quittée en ${Math.round(p.duree)} s en moyenne : le titre promet autre chose que la page, ou la page s’affiche mal (téléphone).`, p.visites * 1.5);
+
+  // Google
+  if (p.impressions >= 100 && pos && pos <= 10 && p.ctr < 0.01) ajoute('titre', 'google', `Vue ${nb(p.impressions)} fois en 1re page mais cliquée ${(p.ctr * 100).toFixed(1).replace('.', ',')} % du temps : réécrire le titre et la description pour donner envie.`, p.impressions);
+  if (p.impressions >= 100 && pos > 10 && pos <= 20) ajoute('page2', 'google', `En page 2 de Google (position ${pos.toFixed(0)}) : enrichir l’article et ajouter des liens depuis les pages proches pour passer en 1re page.`, p.impressions * 0.7);
+  if (p.impressions >= 300 && pos > 20) ajoute('loin', 'google', `Recherchée (${nb(p.impressions)} impressions) mais classée loin (position ${pos.toFixed(0)}) : la demande existe, la page est trop faible. Réécrire en profondeur ou faire une page dédiée.`, p.impressions * 0.4);
+  if (article && !p.impressions && p.visites < 3) ajoute('invisible', 'google', 'Aucune impression sur la période : vérifier qu’elle est indexée, sinon la fusionner avec une page proche.', 1);
+
+  // Évolution
+  if (p.avantImpressions >= 100 && p.impressions < p.avantImpressions * 0.6) ajoute('baisse', 'alerte', `Impressions en baisse de ${pct0((1 - p.impressions / p.avantImpressions) * 100)} par rapport à la période précédente${p.avantPosition && pos ? ` (position ${p.avantPosition.toFixed(0)} → ${pos.toFixed(0)})` : ''} : vérifier ce qui a changé (concurrence, contenu daté).`, p.avantImpressions * 0.8);
+  if (p.impressions >= 100 && p.avantImpressions != null && p.impressions >= p.avantImpressions * 2) ajoute('hausse', 'alerte', `En forte hausse (${nb(p.avantImpressions)} → ${nb(p.impressions)} impressions) : c’est le moment de soigner l’offre et le titre.`, p.impressions * 0.5);
+
+  // Assistants
+  if (p.ia >= 2) ajoute('ia', 'ia', `Recommandée par les assistants (ChatGPT, Gemini…) : ${nb(p.ia)} visites. La tenir à jour (dates, prix) pour qu’ils continuent à la citer.`, 200 + p.ia * 50);
+
+  return d.sort((a, b) => b.score - a.score);
 }
-const ETIQUETTES_ACTION = { phare: 'À mettre en avant', titre: 'Titre à revoir', page2: 'Presque en 1re page', offre: 'Ajouter l’offre' };
+const actionPour = (p) => diagnostics(p)[0] || null;
+const ETIQUETTES_ACTION = {
+  phare: 'À mettre en avant', sansclient: 'Demandes sans client', horsoffre: 'Demandes hors offre', offre: 'Ajouter l’offre',
+  lecture: 'Début à revoir', impasse: 'Lue sans suite', fuite: 'Quittée trop vite',
+  titre: 'Titre à revoir', page2: 'Presque en 1re page', loin: 'Page trop faible', invisible: 'Invisible',
+  baisse: 'En baisse', hausse: 'En hausse', ia: 'Citée par les IA',
+};
+const COULEUR_ACTION = {
+  phare: 'phare', hausse: 'phare', ia: 'phare', titre: 'titre', lecture: 'titre', fuite: 'titre', impasse: 'titre',
+  page2: 'page2', loin: 'page2', invisible: 'page2', offre: 'offre', sansclient: 'offre', horsoffre: 'offre', baisse: 'offre',
+};
+const FAMILLES = [['conversion', 'Faire écrire'], ['google', 'Se faire voir et cliquer dans Google'], ['lecture', 'Garder le lecteur'], ['alerte', 'Évolutions'], ['ia', 'Assistants IA']];
 
 function blocActions(lignes) {
-  const a = lignes.map((p) => ({ p, a: actionPour(p) })).filter((x) => x.a)
-    .sort((x, y) => y.a.score - x.a.score).slice(0, 12);
-  if (!a.length) return '';
+  const tous = lignes.flatMap((p) => diagnostics(p).map((x) => ({ p, x })));
+  const invisibles = tous.filter(({ x }) => x.code === 'invisible').length;
+  const parFamille = FAMILLES.map(([f, titre]) => [titre, tous.filter(({ x }) => x.famille === f && x.code !== 'invisible')
+    .sort((a, b) => b.x.score - a.x.score).slice(0, 8)]).filter(([, l]) => l.length);
+  if (!parFamille.length && !invisibles) return '';
+  const tag = (x) => `<span class="aud-action aud-action--${COULEUR_ACTION[x.code]}">${esc(ETIQUETTES_ACTION[x.code])}</span>`;
   return `
     <h3 class="aud-sous-titre">À faire en priorité</h3>
-    <ol class="aud-actions">${a.map(({ p, a: x }) => `
-      <li><span class="aud-action aud-action--${x.code}">${esc(ETIQUETTES_ACTION[x.code])}</span>
-        ${lienPage(p.page)} — ${esc(x.texte)}</li>`).join('')}</ol>`;
+    ${parFamille.map(([titre, l]) => `
+      <p class="aud-famille">${esc(titre)}</p>
+      <ol class="aud-actions">${l.map(({ p, x }) => `<li>${tag(x)} ${lienPage(p.page)} — ${esc(x.texte)}</li>`).join('')}</ol>`).join('')}
+    ${invisibles ? `<p class="aud-note">${nb(invisibles)} article${invisibles > 1 ? 's' : ''} sans aucune impression Google sur la période : à vérifier dans l’onglet Pages de Search Console (non indexés ?), ou à fusionner.</p>` : ''}`;
 }
 
 /* Sujets : l'école de l'article (liste des offres), sinon un thème. */
@@ -424,9 +481,14 @@ function blocSujets(lignes) {
     .sort((a, b) => b.formulaires - a.formulaires || b.clients - a.clients || b.impressions - a.impressions).slice(0, 25);
   if (!sujets.length) return '';
   const verdict = (x) => {
-    if (x.formulaires >= 2 || x.clients) return ['phare', 'Rapporte : écrire plus sur ce sujet'];
-    if (x.impressions >= 500 && !x.formulaires) return ['titre', 'Attire, mais personne n’écrit : revoir les offres de ces pages'];
+    const parPage = x.impressions / x.pages;
+    if ((x.formulaires >= 2 || x.clients) && x.pages <= 3) return ['phare', 'Rapporte avec peu de pages : écrire d’autres articles sur ce sujet en priorité'];
+    if (x.formulaires >= 2 || x.clients) return ['phare', 'Rapporte : continuer, et obtenir des liens extérieurs vers ces pages'];
+    if (x.impressions >= 500 && !x.formulaires && x.visites >= 30) return ['offre', 'Lu, mais personne n’écrit : revoir l’offre proposée sur ces pages'];
+    if (x.impressions >= 500 && !x.formulaires) return ['titre', 'Vu dans Google mais peu cliqué : revoir titres et descriptions'];
     if (x.formulaires === 1) return ['page2', 'Une demande : à surveiller'];
+    if (parPage >= 150 && x.pages <= 2) return ['page2', 'Forte demande pour peu de pages : sujet à développer'];
+    if (x.pages >= 8 && x.impressions < 200 && !x.formulaires) return ['offre', 'Beaucoup de pages, presque rien en retour : arrêter d’écrire sur ce sujet'];
     return null;
   };
   return `
@@ -440,7 +502,7 @@ function blocSujets(lignes) {
     </table></div>`;
 }
 
-function blocGoogle(google, vs, clients, site) {
+function blocGoogle(google, vs, clients, site, avant = null) {
   if (google === null) {
     return '<div class="empty-state">Les chiffres de Google ne sont pas encore branchés (table carmine_gsc absente).</div>';
   }
@@ -449,7 +511,7 @@ function blocGoogle(google, vs, clients, site) {
       <button type="button" class="lien-nu" id="gsc-historique">Récupérer l'historique de Google</button>
       <span id="gsc-historique-msg"></span></div>`;
   }
-  const toutes = lignesGoogle(google, vs, clients, site);
+  const toutes = lignesGoogle(google, vs, clients, site, avant);
   const lignes = toutes
     .sort((a, b) => b[triGoogle] - a[triGoogle] || b.impressions - a.impressions).slice(0, 80);
   const pctG = (x) => `${(x * 100).toFixed(1).replace('.', ',')} %`;
@@ -475,7 +537,7 @@ function blocGoogle(google, vs, clients, site) {
           <td>${p.formulaires ? `<b>${nb(p.formulaires)}</b>` : '0'}</td>
           <td>${p.impressions && p.formulaires ? p.parMille.toFixed(2).replace('.', ',') : '—'}</td>
           <td>${p.clients ? `<b>${nb(p.clients)}</b>` : '0'}</td>
-          <td>${(() => { const x = actionPour(p); return x ? `<span class="aud-action aud-action--${x.code}" title="${esc(x.texte)}">${esc(ETIQUETTES_ACTION[x.code])}</span>` : ''; })()}</td>
+          <td>${diagnostics(p).map((x) => `<span class="aud-action aud-action--${COULEUR_ACTION[x.code]}" title="${esc(x.texte)}">${esc(ETIQUETTES_ACTION[x.code])}</span>`).join(' ')}</td>
         </tr>`).join('')}</tbody>
     </table></div>`;
 }
@@ -504,8 +566,12 @@ async function vueEnsemble() {
   const nEclairs = toutes.filter(sansLecture).length;
   const vs = rangs(avecEclairs ? toutes : toutes.filter((v) => !sansLecture(v)));
   let filtre = 'toutes';
-  const [gscPages, clients] = await Promise.all([
+  // Période précédente de même longueur, pour les évolutions (« En baisse », « En hausse »).
+  const longueur = Date.now() - new Date(depuis).getTime();
+  const avantDebut = new Date(new Date(depuis).getTime() - longueur).toISOString().slice(0, 10);
+  const [gscPages, gscAvant, clients] = await Promise.all([
     chargerGoogle(depuis.slice(0, 10)).catch(() => null),
+    chargerGoogle(avantDebut, depuis.slice(0, 10)).catch(() => null),
     chargerClients(depuis).catch(() => new Map()),
   ]);
   const zoneGoogle = () => document.getElementById('aud-google');
@@ -538,7 +604,7 @@ async function vueEnsemble() {
           <h2 class="section-title">Articles qui mènent à la page cours</h2>
           ${blocArticlesCours(vs)}
           <h2 class="section-title">Pages dans Google</h2>
-          <div id="aud-google">${blocGoogle(gscPages, vs, clients, site)}</div>
+          <div id="aud-google">${blocGoogle(gscPages, vs, clients, site, gscAvant)}</div>
           <h2 class="section-title">Pages</h2>
           ${blocPages(vs)}
           <h2 class="section-title">Les visites, une par une</h2>
@@ -564,7 +630,7 @@ async function vueEnsemble() {
     const tri = e.target.closest('.gsc-tri');
     if (tri && zoneGoogle()) {
       triGoogle = tri.dataset.tri;
-      zoneGoogle().innerHTML = blocGoogle(gscPages, vs, clients, site);
+      zoneGoogle().innerHTML = blocGoogle(gscPages, vs, clients, site, gscAvant);
       return;
     }
     if (e.target.id === 'gsc-historique') {

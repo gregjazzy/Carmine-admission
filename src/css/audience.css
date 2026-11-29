@@ -97,3 +97,4 @@
 .aud-action--titre { background: #FFF1D6; color: #7A5200; }
 .aud-action--page2 { background: #E6EEFA; color: #1F4E9C; }
 .aud-action--offre { background: #FBE9E7; color: #8A3730; }
+.aud-famille { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin: 0.6rem 0 0.3rem; }
