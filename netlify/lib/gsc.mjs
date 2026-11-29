@@ -19,9 +19,20 @@ export function entetesService() {
 
 const b64url = (x) => Buffer.from(x).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
 
+/** Le fichier de clé : google/search-console.json, ou à défaut le premier .json du dossier google/ (nom laissé tel que Google l'a téléchargé). */
+async function cheminCle() {
+  const l = await fetch(`${SUPABASE_URL}/storage/v1/object/list/ressources`, {
+    method: 'POST', headers: entetesService(),
+    body: JSON.stringify({ prefix: 'google/', limit: 100, sortBy: { column: 'name', order: 'asc' } }),
+  });
+  const fichiers = l.ok ? (await l.json()).map((f) => f.name).filter((n) => /\.json$/i.test(n)) : [];
+  if (fichiers.includes('search-console.json')) return CHEMIN_CLE;
+  return fichiers.length ? `ressources/google/${fichiers[0]}` : CHEMIN_CLE;
+}
+
 async function jetonGoogle() {
-  const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${CHEMIN_CLE}`, { headers: entetesService() });
-  if (!r.ok) throw new Error(`clé Google introuvable dans le coffre (${r.status}) : déposer google/search-console.json dans le bucket ressources`);
+  const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${await cheminCle()}`, { headers: entetesService() });
+  if (!r.ok) throw new Error(`clé Google introuvable dans le coffre (${r.status}) : déposer le fichier .json dans le dossier google du bucket ressources`);
   const cle = await r.json();
   const maintenant = Math.floor(Date.now() / 1000);
   const entete = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
