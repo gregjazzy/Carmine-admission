@@ -53,7 +53,7 @@ export default async (req) => {
   // 2. La fiche de qualification est-elle remplie ?
   const entetesService = {
     apikey: service,
-    authorization: `Bearer ${service}`,
+    ...(service.startsWith('eyJ') ? { authorization: `Bearer ${service}` } : {}),
     'content-type': 'application/json',
   };
   const contact = await fetch(

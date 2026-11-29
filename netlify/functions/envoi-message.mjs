@@ -125,7 +125,8 @@ const SUPABASE_URL = 'https://drfgfpyxviflnqegvwde.supabase.co';
 async function rangerDemande({ nom, email, telephone, matiere, message, visiteur }) {
   const service = process.env.SUPABASE_SERVICE_KEY;
   if (!service) throw new Error('SUPABASE_SERVICE_KEY absente des variables Netlify');
-  const entetes = { apikey: service, authorization: `Bearer ${service}`, 'content-type': 'application/json' };
+  // Clé « sb_secret_… » (nouveau format) : seulement dans apikey ; ancienne clé JWT : aussi en Bearer.
+  const entetes = { apikey: service, ...(service.startsWith('eyJ') ? { authorization: `Bearer ${service}` } : {}), 'content-type': 'application/json' };
 
   // Page d'arrivée : première page vue par ce navigateur, et d'où il venait.
   let entree = null;

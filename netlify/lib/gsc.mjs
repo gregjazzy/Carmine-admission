@@ -14,7 +14,8 @@ const PROPRIETES = ['sc-domain:carmine-admission.com', 'sc-domain:gregmittelette
 export function entetesService() {
   const service = process.env.SUPABASE_SERVICE_KEY;
   if (!service) throw new Error('SUPABASE_SERVICE_KEY absente des variables Netlify');
-  return { apikey: service, authorization: `Bearer ${service}`, 'content-type': 'application/json' };
+  // Clé « sb_secret_… » (nouveau format) : seulement dans apikey ; ancienne clé JWT : aussi en Bearer.
+  return { apikey: service, ...(service.startsWith('eyJ') ? { authorization: `Bearer ${service}` } : {}), 'content-type': 'application/json' };
 }
 
 const b64url = (x) => Buffer.from(x).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
