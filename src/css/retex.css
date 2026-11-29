@@ -1,0 +1,13 @@
+/* RETEX entretien — page /retex (src/js/retex.js). Reprend les styles du formulaire de contact. */
+
+.retex__inner { max-width: 760px; }
+.retex__titre { margin-bottom: var(--space-md); }
+.retex__intro { color: var(--text-secondary); line-height: 1.7; margin-bottom: var(--space-xl); }
+.retex__aide { font-size: 0.85rem; color: var(--text-secondary); margin: 0 0 0.4rem; }
+.retex__epreuves { border: 0; padding: 0; margin: 0 0 var(--space-md); display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; }
+.retex__epreuves legend { font-weight: 500; margin-bottom: 0.5rem; width: 100%; }
+.retex__case { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 400; }
+.retex__pot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.retex__statut { margin-top: var(--space-md); color: #8A3730; }
+.retex__merci { text-align: center; padding: var(--space-2xl) 0; font-size: 1.1rem; }
+.retex__coche { font-size: 3.5rem; margin-bottom: var(--space-md); color: var(--gold-primary); }

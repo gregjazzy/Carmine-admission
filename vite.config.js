@@ -29,6 +29,8 @@ export default defineConfig({
         audience: resolve(__dirname, 'audience.html'),
         // Tableau des demandes des formulaires (supabase-demandes.sql) ; administrateur seulement.
         demandes: resolve(__dirname, 'demandes.html'),
+        // RETEX entretien : formulaire de retour d'expérience des familles (supabase-retex.sql) ; non indexé.
+        retex: resolve(__dirname, 'retex.html'),
         // Moteur de pilotage, construit à côté du portail ; non lié depuis le site.
         moteur: resolve(__dirname, 'moteur.html'),
         dossier: resolve(__dirname, 'dossier.html'),

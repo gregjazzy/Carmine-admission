@@ -330,7 +330,7 @@ async function chargerGoogle(depuisJour, avantJour = null) {
  */
 async function chargerClients(depuis) {
   const { data, error } = await supabase.from('carmine_demandes')
-    .select('visiteur, statut').in('statut', ['Client', 'Prestation terminée', 'Hors offre']).gte('cree_le', depuis);
+    .select('visiteur, statut').in('statut', ['Client', 'RETEX entretien envoyé', 'Prestation terminée', 'Hors offre']).gte('cree_le', depuis);
   const r = { clients: new Set(), horsOffre: new Set() };
   if (!error) for (const d of data) if (d.visiteur) (d.statut === 'Hors offre' ? r.horsOffre : r.clients).add(d.visiteur);
   return r;

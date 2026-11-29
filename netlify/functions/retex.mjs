@@ -1,0 +1,60 @@
+/**
+ * RETEX entretien : reçoit le formulaire de la page /retex et le range dans
+ * carmine_retex (supabase-retex.sql), avec la clé service. Pas de mail : les
+ * réponses se lisent dans le portail (page /demandes, « RETEX reçus »).
+ */
+const SUPABASE_URL = 'https://drfgfpyxviflnqegvwde.supabase.co';
+const EPREUVES = ['maths', 'francais', 'anglais', 'raisonnement', 'entretien', 'autre'];
+
+const texte = (v, max) => String(v ?? '').slice(0, max).trim() || null;
+
+export default async (req) => {
+  if (req.method !== 'POST') return Response.json({ ok: false }, { status: 405 });
+  let c;
+  try { c = await req.json(); } catch { return Response.json({ ok: false }, { status: 400 }); }
+  if (String(c.site_web || '')) return Response.json({ ok: true }); // pot de miel
+
+  const ecole = texte(c.ecole, 200);
+  if (!ecole) return Response.json({ ok: false, erreur: 'école manquante' }, { status: 400 });
+
+  const service = process.env.SUPABASE_SERVICE_KEY;
+  if (!service) {
+    console.error('SUPABASE_SERVICE_KEY absente des variables Netlify');
+    return Response.json({ ok: false }, { status: 500 });
+  }
+  const difficulte = Number.parseInt(c.difficulte, 10);
+  const ligne = {
+    demande_id: /^[0-9a-f-]{36}$/.test(String(c.demande || '')) ? c.demande : null,
+    langue: c.langue === 'en' ? 'en' : 'fr',
+    famille: texte(c.famille, 200),
+    ecole,
+    classe: texte(c.classe, 100),
+    date_epreuve: /^\d{4}-\d{2}-\d{2}$/.test(String(c.date_epreuve || '')) ? c.date_epreuve : null,
+    deroule: texte(c.deroule, 200),
+    epreuves: Array.isArray(c.epreuves) ? c.epreuves.filter((e) => EPREUVES.includes(e)) : [],
+    contenu_epreuves: texte(c.contenu_epreuves, 8000),
+    questions_eleve: texte(c.questions_eleve, 8000),
+    questions_parents: texte(c.questions_parents, 8000),
+    difficulte: difficulte >= 1 && difficulte <= 5 ? difficulte : null,
+    resultat: texte(c.resultat, 100),
+    commentaire: texte(c.commentaire, 4000),
+  };
+  const entetes = {
+    apikey: service,
+    ...(service.startsWith('eyJ') ? { authorization: `Bearer ${service}` } : {}),
+    'content-type': 'application/json',
+    prefer: 'return=minimal',
+  };
+  let r = await fetch(`${SUPABASE_URL}/rest/v1/carmine_retex`, { method: 'POST', headers: entetes, body: JSON.stringify(ligne) });
+  if (!r.ok && ligne.demande_id) {
+    // Lien vers une demande inconnue : on garde le RETEX sans le lien.
+    r = await fetch(`${SUPABASE_URL}/rest/v1/carmine_retex`, { method: 'POST', headers: entetes, body: JSON.stringify({ ...ligne, demande_id: null }) });
+  }
+  if (!r.ok) {
+    console.error('RETEX :', r.status, await r.text());
+    return Response.json({ ok: false }, { status: 502 });
+  }
+  return Response.json({ ok: true });
+};
+
+export const config = { path: '/api/retex' };

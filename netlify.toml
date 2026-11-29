@@ -187,6 +187,12 @@
   status = 301
   force = true
 
+[[redirects]]
+  from = "/retex.html"
+  to = "/retex"
+  status = 301
+  force = true
+
 # La démonstration, elle, est publique : ni no-store ni noindex, c'est une
 # page vitrine à part entière.
 [[redirects]]
@@ -228,6 +234,11 @@
   [headers.values]
     Cache-Control = "no-store"
     Netlify-CDN-Cache-Control = "no-store"
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/retex"
+  [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
 # Le blog anglais est un dossier : sans cette règle, /blog/en sans barre

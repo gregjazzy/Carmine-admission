@@ -16,11 +16,11 @@ const app = document.getElementById('portal-app');
 
 const ETATS = [
   ['À répondre', 'rouge'], ['Sans réponse de Greg', 'rouge'], ['En cours', 'orange'], ['Appel fixé', 'bleu'],
-  ['Proposition envoyée', 'bleu'], ['Cours fixé', 'vert'], ['Client', 'vert'], ['Prestation terminée', 'gris'], ['Perdu', 'gris'], ['Hors offre', 'gris'],
+  ['Proposition envoyée', 'bleu'], ['Cours fixé', 'vert'], ['Client', 'vert'], ['RETEX entretien envoyé', 'vert'], ['Prestation terminée', 'gris'], ['Perdu', 'gris'], ['Hors offre', 'gris'],
 ];
 const COULEUR = Object.fromEntries(ETATS);
 const ALERTE = new Set(['À répondre', 'Sans réponse de Greg']);
-const CLOS = new Set(['Client', 'Prestation terminée', 'Perdu', 'Hors offre']);
+const CLOS = new Set(['Client', 'RETEX entretien envoyé', 'Prestation terminée', 'Perdu', 'Hors offre']);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -87,7 +87,8 @@ function ligne(l) {
         <select class="dm-etat dm-etat--${COULEUR[l.statut] || 'gris'}" id="etat-${esc(l.id)}" aria-label="État de la demande de ${esc(l.nom)}">${options}</select>
         <textarea class="dm-note" id="note-${esc(l.id)}" rows="2" placeholder="Note : prochaine étape, montant…" aria-label="Note sur ${esc(l.nom)}">${esc(l.note || '')}</textarea>
         <div class="dm-bas">
-          <button type="button" class="lien-nu dm-retirer">${l.retire ? 'Remettre dans le suivi' : 'Retirer du suivi'}</button>
+          <span><button type="button" class="lien-nu dm-retex" title="Copie le lien du formulaire de retour d'expérience à envoyer à la famille">Lien RETEX</button> ·
+          <button type="button" class="lien-nu dm-retirer">${l.retire ? 'Remettre dans le suivi' : 'Retirer du suivi'}</button></span>
           <span class="dm-ok" aria-live="polite"></span>
         </div>
       </div>
@@ -101,7 +102,7 @@ function rendu() {
     <div class="portal__inner">
       <div class="admin-bar"><h1>Demandes</h1></div>
       <p class="aud-note">Chaque formulaire envoyé sur carmine-admission.com ou gregmittelette.com arrive ici tout seul.
-        Change l'état ou la note : c'est enregistré tout de suite. Une demande passée en Client, Prestation terminée, Perdu ou Hors offre,
+        Change l'état ou la note : c'est enregistré tout de suite. Une demande passée en Client, RETEX entretien envoyé, Prestation terminée, Perdu ou Hors offre,
         ou retirée du suivi, quitte la liste.</p>
       <div class="dm-puces" role="group" aria-label="Filtrer par état">${puces()}</div>
       <div class="dm-filtres">
@@ -112,7 +113,46 @@ function rendu() {
           <option value="asc"${vue.ordre === 'asc' ? ' selected' : ''}>Plus anciennes d'abord</option></select></label>
       </div>
       <div class="dm-liste">${liste.length ? liste.map(ligne).join('') : '<div class="empty-state">Aucune demande pour ce filtre.</div>'}</div>
+      ${blocRetex()}
     </div>`;
+}
+
+/* ── RETEX entretien (supabase-retex.sql) ───────────────────── */
+
+let retex = [];
+const EPREUVES = { maths: 'Maths', francais: 'Français', anglais: 'Anglais', raisonnement: 'Raisonnement', entretien: 'Entretien', autre: 'Autre' };
+
+/** Lien du formulaire pour une demande : école devinée d'après l'objet, langue d'après le site. */
+function lienRetex(l) {
+  const u = new URL('https://carmine-admission.com/retex');
+  u.searchParams.set('d', l.id);
+  const objet = String(l.objet || '');
+  if (objet && !/^(integration scolaire|autre|diagnostic|mathématiques|physique)/i.test(objet)) u.searchParams.set('ecole', objet.replace(/\s*\(.*\)\s*$/, ''));
+  // Langue de la famille : anglais si sa demande est en anglais (aucun accent), sinon français.
+  u.searchParams.set('lang', /\(anglais\)|EN\b/.test(objet) || /^[\x00-\x7F]*$/.test(l.message || 'é') ? 'en' : 'fr');
+  return u.toString();
+}
+
+function blocRetex() {
+  if (!retex.length) {
+    return `<h2 class="section-title">RETEX reçus</h2>
+      <div class="empty-state">Aucun retour d'expérience pour l'instant. Après l'entretien ou le test d'une famille, clique sur « Lien RETEX » dans sa ligne, envoie-lui le lien, puis passe-la en « RETEX entretien envoyé ».</div>`;
+  }
+  const parEcole = new Map();
+  for (const r of retex) parEcole.set(r.ecole, [...(parEcole.get(r.ecole) || []), r]);
+  const bloc = (titre, t) => (t ? `<p class="dm-retex-k">${esc(titre)}</p><p class="dm-retex-t">${esc(t)}</p>` : '');
+  return `<h2 class="section-title">RETEX reçus</h2>
+    <div class="dm-liste">${[...parEcole.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([ecole, rs]) => `
+      <details class="dm-ligne dm-retex-bloc">
+        <summary><b>${esc(ecole)}</b> — ${rs.length} retour${rs.length > 1 ? 's' : ''}</summary>
+        ${rs.map((r) => `
+          <div class="dm-retex-un">
+            <p class="dm-objet">${esc([r.classe, r.date_epreuve && jour(r.date_epreuve), r.deroule, (r.epreuves || []).map((e) => EPREUVES[e] || e).join(', '),
+              r.difficulte && `difficulté ${r.difficulte}/5`, r.resultat, r.famille].filter(Boolean).join(' · '))}</p>
+            ${bloc('Épreuves écrites', r.contenu_epreuves)}${bloc("Questions à l'élève", r.questions_eleve)}
+            ${bloc('Questions aux parents', r.questions_parents)}${bloc('Autre', r.commentaire)}
+          </div>`).join('')}
+      </details>`).join('')}</div>`;
 }
 
 async function enregistrer(id, champs, ok) {
@@ -129,6 +169,17 @@ async function enregistrer(id, champs, ok) {
 app.addEventListener('click', async (e) => {
   const puce = e.target.closest('.dm-puce');
   if (puce) { vue.etat = vue.etat === puce.dataset.etat ? '' : puce.dataset.etat; rendu(); return; }
+  const boutonRetex = e.target.closest('.dm-retex');
+  if (boutonRetex) {
+    const art = boutonRetex.closest('.dm-ligne');
+    const l = lignes.find((x) => x.id === art.dataset.id);
+    const lien = lienRetex(l);
+    const ok = art.querySelector('.dm-ok');
+    try { await navigator.clipboard.writeText(lien); ok.textContent = 'Lien copié : colle-le dans ton message à la famille'; }
+    catch { ok.textContent = lien; }
+    setTimeout(() => { ok.textContent = ''; }, 6000);
+    return;
+  }
   const retirer = e.target.closest('.dm-retirer');
   if (retirer) {
     const art = retirer.closest('.dm-ligne');
@@ -174,6 +225,8 @@ app.addEventListener('change', async (e) => {
       .order('cree_le', { ascending: false }).limit(2000);
     if (error) throw error;
     lignes = data;
+    const r = await supabase.from('carmine_retex').select('*').order('cree_le', { ascending: false }).limit(1000);
+    retex = r.error ? [] : r.data;
     rendu();
   } catch (err) {
     app.innerHTML = `
