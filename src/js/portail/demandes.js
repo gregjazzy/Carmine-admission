@@ -149,6 +149,8 @@ function blocRetex() {
           <div class="dm-retex-un">
             <p class="dm-objet">${esc([r.classe, r.date_epreuve && jour(r.date_epreuve), r.deroule, (r.epreuves || []).map((e) => EPREUVES[e] || e).join(', '),
               r.difficulte && `difficulté ${r.difficulte}/5`, r.resultat, r.famille].filter(Boolean).join(' · '))}</p>
+            ${bloc('Récit de la famille', r.recit)}
+            ${(r.personnes || []).length ? `<p class="dm-retex-k">Personnes rencontrées</p><p class="dm-retex-t">${(r.personnes || []).map((x) => esc([[x.prenom, x.nom].filter(Boolean).join(' '), x.role].filter(Boolean).join(' — '))).join('<br>')}</p>` : ''}
             ${bloc('Épreuves écrites', r.contenu_epreuves)}${bloc("Questions à l'élève", r.questions_eleve)}
             ${bloc('Questions aux parents', r.questions_parents)}${bloc('Autre', r.commentaire)}
           </div>`).join('')}

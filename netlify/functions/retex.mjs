@@ -38,6 +38,10 @@ export default async (req) => {
     difficulte: difficulte >= 1 && difficulte <= 5 ? difficulte : null,
     resultat: texte(c.resultat, 100),
     commentaire: texte(c.commentaire, 4000),
+    recit: texte(c.recit, 12000),
+    personnes: (Array.isArray(c.personnes) ? c.personnes : []).slice(0, 10)
+      .map((x) => ({ prenom: texte(x?.prenom, 100), nom: texte(x?.nom, 100), role: texte(x?.role, 150) }))
+      .filter((x) => x.prenom || x.nom || x.role),
   };
   const entetes = {
     apikey: service,

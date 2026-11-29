@@ -11,3 +11,9 @@
 .retex__statut { margin-top: var(--space-md); color: #8A3730; }
 .retex__merci { text-align: center; padding: var(--space-2xl) 0; font-size: 1.1rem; }
 .retex__coche { font-size: 3.5rem; margin-bottom: var(--space-md); color: var(--gold-primary); }
+.retex__personnes { border: 0; padding: 0; margin: 0 0 var(--space-md); }
+.retex__personnes legend { font-weight: 500; margin-bottom: 0.3rem; }
+.retex__personne { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 0.5rem; margin-bottom: 0.5rem; }
+.retex__ajouter { background: none; border: 0; padding: 0; font: inherit; color: var(--gold-primary); text-decoration: underline; cursor: pointer; }
+@media (max-width: 640px) { .retex__personne { grid-template-columns: 1fr; } }
+.retex__details { font-family: var(--font-heading); font-size: 1.15rem; font-weight: 600; margin: var(--space-lg) 0 var(--space-md); color: var(--text-primary); }

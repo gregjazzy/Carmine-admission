@@ -24,8 +24,15 @@ create table if not exists carmine_retex (
   questions_parents  text check (char_length(questions_parents) <= 8000),
   difficulte         smallint check (difficulte between 1 and 5),
   resultat           text check (char_length(resultat) <= 100),
-  commentaire        text check (char_length(commentaire) <= 4000)
+  commentaire        text check (char_length(commentaire) <= 4000),
+  recit              text check (char_length(recit) <= 12000),
+  -- [{prenom, nom, role}] : les personnes rencontrées (jury, directeur, admissions…)
+  personnes          jsonb not null default '[]'
 );
+
+-- Rejouable sur une table créée avant la colonne personnes.
+alter table carmine_retex add column if not exists personnes jsonb not null default '[]';
+alter table carmine_retex add column if not exists recit text check (char_length(recit) <= 12000);
 
 create index if not exists carmine_retex_ecole on carmine_retex (ecole);
 
