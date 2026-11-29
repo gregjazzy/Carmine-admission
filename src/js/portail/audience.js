@@ -301,6 +301,93 @@ function blocEclairs(n, affichees, jours, site = 'carmine') {
     : `<p class="aud-note">${nb(n)} visite${n > 1 ? 's' : ''} sans lecture (une page, 0 s, aucun clic : surtout des robots) ${n > 1 ? 'sont écartées' : 'est écartée'}. <a class="lien-nu" href="/audience?jours=${jours}${s}">Les afficher</a></p>`;
 }
 
+/* ── Pages dans Google (carmine_gsc, supabase-gsc.sql) ───────── */
+
+/** Chiffres de Google depuis un jour (AAAA-MM-JJ), sommés par page. null si la table manque. */
+async function chargerGoogle(depuisJour) {
+  const parPageG = new Map();
+  for (let de = 0; de < 500000; de += 1000) {
+    const { data, error } = await supabase.from('carmine_gsc')
+      .select('page, impressions, clics, position').gte('jour', depuisJour).order('jour').order('page').range(de, de + 999);
+    if (error) return null;
+    for (const l of data) {
+      const x = parPageG.get(l.page) || { page: l.page, impressions: 0, clics: 0, pos: 0 };
+      x.impressions += l.impressions; x.clics += l.clics; x.pos += (l.position || 0) * l.impressions;
+      parPageG.set(l.page, x);
+    }
+    if (data.length < 1000) break;
+  }
+  return parPageG;
+}
+
+/** Clients (tableau des demandes) par page d'arrivée, depuis une date. */
+async function chargerClients(depuis) {
+  const { data, error } = await supabase.from('carmine_demandes')
+    .select('entree').eq('statut', 'Client').gte('cree_le', depuis);
+  const m = new Map();
+  if (!error) for (const d of data) if (d.entree) m.set(d.entree, (m.get(d.entree) || 0) + 1);
+  return m;
+}
+
+const TRIS_GOOGLE = [
+  ['impressions', 'Impressions'], ['clics', 'Clics'], ['ctr', 'Taux de clic'], ['visites', 'Visites'],
+  ['formulaires', 'Formulaires'], ['parMille', 'Formulaires pour 1 000 impressions'], ['clients', 'Clients'],
+];
+let triGoogle = 'impressions';
+
+function lignesGoogle(google, vs, clients, site) {
+  const pages = new Map(parPage(vs).map((p) => [p.page, p]));
+  const cles = new Set([...google.keys(), ...pages.keys()]);
+  return [...cles].filter((p) => garderSite(site)({ page: p })).map((page) => {
+    const g = google.get(page) || { impressions: 0, clics: 0, pos: 0 };
+    const a = pages.get(page) || { visites: 0, versFormulaire: 0 };
+    return {
+      page, impressions: g.impressions, clics: g.clics,
+      ctr: g.impressions ? g.clics / g.impressions : 0,
+      position: g.impressions ? g.pos / g.impressions : null,
+      visites: a.visites, formulaires: a.versFormulaire,
+      parMille: g.impressions ? (a.versFormulaire / g.impressions) * 1000 : 0,
+      clients: clients.get(page) || 0,
+    };
+  });
+}
+
+function blocGoogle(google, vs, clients, site) {
+  if (google === null) {
+    return '<div class="empty-state">Les chiffres de Google ne sont pas encore branchés (table carmine_gsc absente).</div>';
+  }
+  if (!google.size) {
+    return `<div class="empty-state">Pas encore de chiffres Google sur cette période.
+      <button type="button" class="lien-nu" id="gsc-historique">Récupérer l'historique de Google</button>
+      <span id="gsc-historique-msg"></span></div>`;
+  }
+  const lignes = lignesGoogle(google, vs, clients, site)
+    .sort((a, b) => b[triGoogle] - a[triGoogle] || b.impressions - a.impressions).slice(0, 80);
+  const pctG = (x) => `${(x * 100).toFixed(1).replace('.', ',')} %`;
+  return `
+    <p class="aud-note">Impressions et clics : Search Console, 2 à 3 jours de retard. Visites et formulaires : mesure du site.
+      « Formulaires » compte les visites passées par la page qui ont ensuite écrit. Clients : tableau des demandes.
+      Trier par : ${TRIS_GOOGLE.map(([k, nom]) => `<button type="button" class="lien-nu gsc-tri${k === triGoogle ? ' is-on' : ''}" data-tri="${k}">${esc(nom)}</button>`).join(' · ')}</p>
+    <div class="aud-scroll"><table class="files-table aud-table">
+      <thead><tr>
+        <th>Page</th><th>Impressions</th><th>Clics</th><th>Taux de clic</th><th>Position</th>
+        <th>Visites</th><th>Formulaires</th><th>Form. / 1 000 impr.</th><th>Clients</th>
+      </tr></thead>
+      <tbody>${lignes.map((p) => `
+        <tr>
+          <td class="aud-page">${lienPage(p.page)}</td>
+          <td>${nb(p.impressions)}</td>
+          <td>${nb(p.clics)}</td>
+          <td>${p.impressions ? pctG(p.ctr) : '—'}</td>
+          <td>${p.position ? p.position.toFixed(1).replace('.', ',') : '—'}</td>
+          <td>${nb(p.visites)}</td>
+          <td>${p.formulaires ? `<b>${nb(p.formulaires)}</b>` : '0'}</td>
+          <td>${p.impressions && p.formulaires ? p.parMille.toFixed(2).replace('.', ',') : '—'}</td>
+          <td>${p.clients ? `<b>${nb(p.clients)}</b>` : '0'}</td>
+        </tr>`).join('')}</tbody>
+    </table></div>`;
+}
+
 /* ── Vues ────────────────────────────────────────────────────── */
 
 const PERIODES = [['1', 'Aujourd\'hui'], ['7', '7 jours'], ['30', '30 jours'], ['90', '90 jours'], ['365', '12 mois']];
@@ -325,6 +412,11 @@ async function vueEnsemble() {
   const nEclairs = toutes.filter(sansLecture).length;
   const vs = rangs(avecEclairs ? toutes : toutes.filter((v) => !sansLecture(v)));
   let filtre = 'toutes';
+  const [gscPages, clients] = await Promise.all([
+    chargerGoogle(depuis.slice(0, 10)).catch(() => null),
+    chargerClients(depuis).catch(() => new Map()),
+  ]);
+  const zoneGoogle = () => document.getElementById('aud-google');
 
   const rendre = () => {
     app.innerHTML = `
@@ -353,6 +445,8 @@ async function vueEnsemble() {
           ${blocSources(vs)}
           <h2 class="section-title">Articles qui mènent à la page cours</h2>
           ${blocArticlesCours(vs)}
+          <h2 class="section-title">Pages dans Google</h2>
+          <div id="aud-google">${blocGoogle(gscPages, vs, clients, site)}</div>
           <h2 class="section-title">Pages</h2>
           ${blocPages(vs)}
           <h2 class="section-title">Les visites, une par une</h2>
@@ -373,6 +467,26 @@ async function vueEnsemble() {
       rendreFiltre();
     });
   };
+  // Pages dans Google : le tri ne redessine que ce tableau ; l'historique se demande une fois.
+  app.addEventListener('click', async (e) => {
+    const tri = e.target.closest('.gsc-tri');
+    if (tri && zoneGoogle()) {
+      triGoogle = tri.dataset.tri;
+      zoneGoogle().innerHTML = blocGoogle(gscPages, vs, clients, site);
+      return;
+    }
+    if (e.target.id === 'gsc-historique') {
+      const msg = document.getElementById('gsc-historique-msg');
+      e.target.disabled = true;
+      const { data: { session } } = await supabase.auth.getSession();
+      const r = await fetch('/.netlify/functions/gsc-historique-background', {
+        method: 'POST', headers: { authorization: `Bearer ${session?.access_token || ''}` },
+      }).catch(() => null);
+      msg.textContent = r && r.status === 202
+        ? ' Demandé : Google met quelques minutes à tout envoyer. Recharge la page dans 5 minutes.'
+        : ' La demande a échoué. Réessaie dans un instant.';
+    }
+  });
   rendre();
 }
 

@@ -84,3 +84,6 @@
   .aud-visit summary { grid-template-columns: 1fr auto; }
   .aud-entry, .aud-meta { grid-column: 1 / -1; }
 }
+
+/* Pages dans Google : le tri choisi */
+.gsc-tri.is-on { font-weight: 600; text-decoration: none; color: var(--text-primary); }
