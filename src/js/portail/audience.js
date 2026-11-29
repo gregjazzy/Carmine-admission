@@ -323,21 +323,17 @@ async function chargerGoogle(depuisJour, avantJour = null) {
   return parPageG;
 }
 
-/** Tableau des demandes, par page d'arrivée, depuis une date : clients et demandes hors offre. */
+/**
+ * Tableau des demandes depuis une date : navigateurs (visiteur) des clients et
+ * des demandes hors offre. Chaque page vue par ce navigateur avant d'écrire
+ * leur est ensuite créditée, comme pour les formulaires.
+ */
 async function chargerClients(depuis) {
   const { data, error } = await supabase.from('carmine_demandes')
-    .select('entree, statut').in('statut', ['Client', 'Hors offre']).gte('cree_le', depuis);
-  const clients = new Map();
-  const horsOffre = new Map();
-  if (!error) {
-    for (const d of data) {
-      if (!d.entree) continue;
-      const m = d.statut === 'Client' ? clients : horsOffre;
-      m.set(d.entree, (m.get(d.entree) || 0) + 1);
-    }
-  }
-  clients.horsOffre = horsOffre;
-  return clients;
+    .select('visiteur, statut').in('statut', ['Client', 'Hors offre']).gte('cree_le', depuis);
+  const r = { clients: new Set(), horsOffre: new Set() };
+  if (!error) for (const d of data) if (d.visiteur) (d.statut === 'Client' ? r.clients : r.horsOffre).add(d.visiteur);
+  return r;
 }
 
 const TRIS_GOOGLE = [
@@ -351,9 +347,20 @@ const IA = /chatgpt|gemini|perplexity|claude|copilot|mistral|deepseek|duck\.ai/i
 function lignesGoogle(google, vs, clients, site, avant = null) {
   const pages = new Map(parPage(vs).map((p) => [p.page, p]));
   const ia = new Map();
+  const parClient = new Map();
+  const parHorsOffre = new Map();
+  const dejaClient = new Set();
+  const dejaHors = new Set();
   for (const v of vs) {
     const entree = v.pages[0] && v.pages[0].page;
     if (entree && IA.test(v.source?.nom || '')) ia.set(entree, (ia.get(entree) || 0) + 1);
+    // Une famille compte une fois par page, même si elle est venue plusieurs fois.
+    if (clients.clients.has(v.visiteur)) for (const pg of new Set(v.pages.map((x) => x.page))) {
+      if (!dejaClient.has(v.visiteur + pg)) { dejaClient.add(v.visiteur + pg); parClient.set(pg, (parClient.get(pg) || 0) + 1); }
+    }
+    if (clients.horsOffre.has(v.visiteur)) for (const pg of new Set(v.pages.map((x) => x.page))) {
+      if (!dejaHors.has(v.visiteur + pg)) { dejaHors.add(v.visiteur + pg); parHorsOffre.set(pg, (parHorsOffre.get(pg) || 0) + 1); }
+    }
   }
   const cles = new Set([...google.keys(), ...pages.keys()]);
   return [...cles].filter((p) => garderSite(site)({ page: p })).map((page) => {
@@ -367,8 +374,8 @@ function lignesGoogle(google, vs, clients, site, avant = null) {
       visites: a.visites, entrees: a.entrees, formulaires: a.versFormulaire, versCours: a.versCours,
       lecture: a.lectureMoy, duree: a.dureeMoy,
       parMille: g.impressions ? (a.versFormulaire / g.impressions) * 1000 : 0,
-      clients: clients.get(page) || 0,
-      horsOffre: (clients.horsOffre && clients.horsOffre.get(page)) || 0,
+      clients: parClient.get(page) || 0,
+      horsOffre: parHorsOffre.get(page) || 0,
       ia: ia.get(page) || 0,
       avantImpressions: av ? av.impressions : null,
       avantPosition: av && av.impressions ? av.pos / av.impressions : null,
@@ -390,8 +397,8 @@ function diagnostics(p) {
   const ajoute = (code, famille, texte, score) => d.push({ code, famille, texte, score });
 
   // Conversion
-  if (p.formulaires >= 2 || p.clients >= 1) ajoute('phare', 'conversion', `Page qui rapporte (${nb(p.formulaires)} demande${p.formulaires > 1 ? 's' : ''}${p.clients ? `, ${nb(p.clients)} client${p.clients > 1 ? 's' : ''}` : ''}) : la mettre en avant (accueil, liens internes, version dans l’autre langue, lien extérieur) et écrire d’autres articles sur ce sujet.`, 1000 + p.formulaires * 100 + p.clients * 300);
-  if (p.formulaires >= 2 && !p.clients) ajoute('sansclient', 'conversion', `${nb(p.formulaires)} demandes, aucun client : relire ce que la page promet (offre, prix, public) et la façon dont tu as répondu à ces familles.`, 600 + p.formulaires * 50);
+  if (article && (p.formulaires >= 2 || p.clients >= 1)) ajoute('phare', 'conversion', `Page qui rapporte (${nb(p.formulaires)} demande${p.formulaires > 1 ? 's' : ''}${p.clients ? `, ${nb(p.clients)} client${p.clients > 1 ? 's' : ''}` : ''}) : la mettre en avant (accueil, liens internes, version dans l’autre langue, lien extérieur) et écrire d’autres articles sur ce sujet.`, 1000 + p.formulaires * 100 + p.clients * 300);
+  if (article && p.formulaires >= 2 && !p.clients) ajoute('sansclient', 'conversion', `${nb(p.formulaires)} demandes, aucun client : relire ce que la page promet (offre, prix, public) et la façon dont tu as répondu à ces familles.`, 600 + p.formulaires * 50);
   if (p.horsOffre) ajoute('horsoffre', 'conversion', `${nb(p.horsOffre)} demande${p.horsOffre > 1 ? 's' : ''} hors offre : dire clairement sur la page à qui s’adresse ton accompagnement (et ce que tu ne fais pas).`, 150 * p.horsOffre);
   if (article && p.visites >= 20 && !p.formulaires) ajoute('offre', 'conversion', `${nb(p.visites)} visites, aucune demande : placer l’offre et un appel à écrire au milieu de l’article, pas seulement en bas.`, p.visites * 3);
 
@@ -572,7 +579,7 @@ async function vueEnsemble() {
   const [gscPages, gscAvant, clients] = await Promise.all([
     chargerGoogle(depuis.slice(0, 10)).catch(() => null),
     chargerGoogle(avantDebut, depuis.slice(0, 10)).catch(() => null),
-    chargerClients(depuis).catch(() => new Map()),
+    chargerClients(depuis).catch(() => ({ clients: new Set(), horsOffre: new Set() })),
   ]);
   const zoneGoogle = () => document.getElementById('aud-google');
 
