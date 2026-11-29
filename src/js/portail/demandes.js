@@ -1,0 +1,185 @@
+/**
+ * Demandes — le tableau de suivi des demandes reçues par les formulaires
+ * des deux sites (page /demandes, administrateur seulement).
+ *
+ * Les lignes arrivent toutes seules : le relais d'envoi
+ * (netlify/functions/envoi-message.mjs) range chaque formulaire dans
+ * carmine_demandes (supabase-demandes.sql). Ici Greg change l'état, écrit
+ * une note, ou retire une demande du suivi.
+ */
+import supabase from '../supabase.js';
+import { getProfile } from './data.js';
+import '../../css/audience.css';
+import '../../css/demandes.css';
+
+const app = document.getElementById('portal-app');
+
+const ETATS = [
+  ['À répondre', 'rouge'], ['Sans réponse de Greg', 'rouge'], ['En cours', 'orange'], ['Appel fixé', 'bleu'],
+  ['Proposition envoyée', 'bleu'], ['Cours fixé', 'vert'], ['Client', 'vert'], ['Perdu', 'gris'], ['Hors offre', 'gris'],
+];
+const COULEUR = Object.fromEntries(ETATS);
+const ALERTE = new Set(['À répondre', 'Sans réponse de Greg']);
+const CLOS = new Set(['Client', 'Perdu', 'Hors offre']);
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const jour = (iso) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'Europe/Paris' });
+
+let lignes = [];
+const vue = { etat: '', site: '', classees: false, ordre: 'desc' };
+
+/** D'où venait la famille, en clair. */
+function source(p) {
+  if (!p) return '';
+  const s = p.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/^utm:/, '').replace(/\/$/, '');
+  if (s.startsWith('/')) return 'depuis le site';
+  if (/google\./.test(s) && !/gemini/.test(s)) return 'Google';
+  if (/chatgpt/.test(s)) return 'ChatGPT';
+  if (/gemini/.test(s)) return 'Gemini';
+  if (/bing\./.test(s)) return 'Bing';
+  if (/perplexity/.test(s)) return 'Perplexity';
+  if (/duckduckgo/.test(s)) return 'DuckDuckGo';
+  if (/carmine-admission|gregmittelette/.test(s)) return 'depuis l’autre site';
+  return s.split('/')[0];
+}
+
+const visible = (l) => {
+  if (vue.site && l.site !== vue.site) return false;
+  if (l.retire) return vue.classees;
+  if (vue.etat) return l.statut === vue.etat;
+  return vue.classees || !CLOS.has(l.statut);
+};
+
+function puces() {
+  const base = lignes.filter((l) => !l.retire && (!vue.site || l.site === vue.site));
+  const puce = (libelle, n, val) => `<button type="button" class="dm-puce" data-etat="${esc(val)}" aria-pressed="${vue.etat === val}">${esc(libelle)} <b>${n}</b></button>`;
+  return puce('À traiter', base.filter((l) => !CLOS.has(l.statut)).length, '')
+    + ETATS.map(([e]) => [e, base.filter((l) => l.statut === e).length])
+      .filter(([, n]) => n).map(([e, n]) => puce(e, n, e)).join('');
+}
+
+function ligne(l) {
+  const corps = (l.message || '').trim();
+  const court = corps.length > 220 ? `${corps.slice(0, 220)}…` : corps;
+  const contact = [l.email, l.telephone].filter(Boolean).map(esc).join(' · ');
+  const arrivee = [l.entree, source(l.provenance)].filter(Boolean).map(esc).join(' · ') || 'Inconnue';
+  const liens = [
+    l.visiteur && /^[a-z0-9]{8,40}$/.test(l.visiteur) ? `<a href="/audience?visiteur=${esc(l.visiteur)}">Son parcours</a>` : '',
+    l.fil_gmail && /^[0-9a-f]{10,40}$/.test(l.fil_gmail) ? `<a href="https://mail.google.com/mail/u/0/#all/${esc(l.fil_gmail)}" target="_blank" rel="noopener">Le mail</a>` : '',
+  ].filter(Boolean).join(' · ');
+  const options = ETATS.map(([e]) => `<option${e === l.statut ? ' selected' : ''}>${esc(e)}</option>`).join('');
+  return `
+    <article class="dm-ligne${l.retire ? ' is-retiree' : ALERTE.has(l.statut) ? ' is-alerte' : ''}" data-id="${esc(l.id)}">
+      <div class="dm-date">${esc(jour(l.cree_le))}</div>
+      <div class="dm-qui">
+        <div class="dm-nom">${esc(l.nom)} <span class="dm-site dm-site--${l.site === 'Cours' ? 'cours' : 'carmine'}">${esc(l.site)}</span></div>
+        <div class="dm-objet">${esc(l.objet || '')}</div>
+        ${court ? `<p class="dm-msg" title="${esc(corps)}">${esc(court)}</p>` : ''}
+      </div>
+      <div class="dm-infos">
+        <span class="dm-k">Contact</span><span>${contact || '—'}</span>
+        <span class="dm-k">Arrivée</span><span>${arrivee}</span>
+        <span class="dm-k">Ta réponse</span><span>${esc(l.reponse || 'Pas encore notée')}</span>
+        ${liens ? `<span class="dm-liens">${liens}</span>` : ''}
+      </div>
+      <div class="dm-suivi">
+        <select class="dm-etat dm-etat--${COULEUR[l.statut] || 'gris'}" id="etat-${esc(l.id)}" aria-label="État de la demande de ${esc(l.nom)}">${options}</select>
+        <textarea class="dm-note" id="note-${esc(l.id)}" rows="2" placeholder="Note : prochaine étape, montant…" aria-label="Note sur ${esc(l.nom)}">${esc(l.note || '')}</textarea>
+        <div class="dm-bas">
+          <button type="button" class="lien-nu dm-retirer">${l.retire ? 'Remettre dans le suivi' : 'Retirer du suivi'}</button>
+          <span class="dm-ok" aria-live="polite"></span>
+        </div>
+      </div>
+    </article>`;
+}
+
+function rendu() {
+  const liste = lignes.filter(visible)
+    .sort((a, b) => (vue.ordre === 'asc' ? 1 : -1) * a.cree_le.localeCompare(b.cree_le));
+  app.innerHTML = `
+    <div class="portal__inner">
+      <div class="admin-bar"><h1>Demandes</h1></div>
+      <p class="aud-note">Chaque formulaire envoyé sur carmine-admission.com ou gregmittelette.com arrive ici tout seul.
+        Change l'état ou la note : c'est enregistré tout de suite. Une demande passée en Client, Perdu ou Hors offre,
+        ou retirée du suivi, quitte la liste.</p>
+      <div class="dm-puces" role="group" aria-label="Filtrer par état">${puces()}</div>
+      <div class="dm-filtres">
+        <label>Site <select id="dm-site"><option value="">Les deux</option>
+          <option${vue.site === 'Carmine' ? ' selected' : ''}>Carmine</option><option${vue.site === 'Cours' ? ' selected' : ''}>Cours</option></select></label>
+        <label><input type="checkbox" id="dm-classees"${vue.classees ? ' checked' : ''}> Montrer aussi les demandes classées et retirées</label>
+        <label>Ordre <select id="dm-ordre"><option value="desc">Plus récentes d'abord</option>
+          <option value="asc"${vue.ordre === 'asc' ? ' selected' : ''}>Plus anciennes d'abord</option></select></label>
+      </div>
+      <div class="dm-liste">${liste.length ? liste.map(ligne).join('') : '<div class="empty-state">Aucune demande pour ce filtre.</div>'}</div>
+    </div>`;
+}
+
+async function enregistrer(id, champs, ok) {
+  ok.textContent = 'Enregistrement…';
+  const { error } = await supabase.from('carmine_demandes')
+    .update({ ...champs, maj: new Date().toISOString() }).eq('id', id);
+  if (error) { ok.textContent = `Pas enregistré : ${error.message}`; return false; }
+  Object.assign(lignes.find((l) => l.id === id), champs);
+  ok.textContent = 'Enregistré';
+  setTimeout(() => { ok.textContent = ''; }, 2000);
+  return true;
+}
+
+app.addEventListener('click', async (e) => {
+  const puce = e.target.closest('.dm-puce');
+  if (puce) { vue.etat = vue.etat === puce.dataset.etat ? '' : puce.dataset.etat; rendu(); return; }
+  const retirer = e.target.closest('.dm-retirer');
+  if (retirer) {
+    const art = retirer.closest('.dm-ligne');
+    const l = lignes.find((x) => x.id === art.dataset.id);
+    if (await enregistrer(l.id, { retire: !l.retire }, art.querySelector('.dm-ok'))) rendu();
+  }
+});
+
+app.addEventListener('change', async (e) => {
+  const t = e.target;
+  if (t.id === 'dm-site') { vue.site = t.value; rendu(); return; }
+  if (t.id === 'dm-classees') { vue.classees = t.checked; rendu(); return; }
+  if (t.id === 'dm-ordre') { vue.ordre = t.value; rendu(); return; }
+  const art = t.closest('.dm-ligne');
+  if (!art) return;
+  const ok = art.querySelector('.dm-ok');
+  if (t.classList.contains('dm-etat')) {
+    if (await enregistrer(art.dataset.id, { statut: t.value }, ok)) {
+      t.className = `dm-etat dm-etat--${COULEUR[t.value] || 'gris'}`;
+      art.classList.toggle('is-alerte', ALERTE.has(t.value));
+      document.querySelector('.dm-puces').innerHTML = puces();
+    }
+  } else if (t.classList.contains('dm-note')) {
+    await enregistrer(art.dataset.id, { note: t.value.slice(0, 2000) }, ok);
+  }
+});
+
+/* ── Amorçage ────────────────────────────────────────────────── */
+
+(async function start() {
+  try {
+    const profile = await getProfile();
+    if (!profile) { location.href = '/espace-client'; return; }
+    if (profile.role !== 'admin') {
+      app.innerHTML = `
+        <div class="portal__inner portal__inner--narrow">
+          <div class="portal-msg portal-msg--err is-visible">Page réservée à l'administrateur. <a href="/espace-client">Espace client</a>.</div>
+        </div>`;
+      return;
+    }
+    const { data, error } = await supabase.from('carmine_demandes')
+      .select('id, cree_le, fil_gmail, site, nom, email, telephone, objet, message, visiteur, entree, provenance, statut, reponse, note, retire')
+      .order('cree_le', { ascending: false }).limit(2000);
+    if (error) throw error;
+    lignes = data;
+    rendu();
+  } catch (err) {
+    app.innerHTML = `
+      <div class="portal__inner portal__inner--narrow">
+        <div class="portal-msg portal-msg--err is-visible">${esc(err.message)}${
+          /carmine_demandes/.test(err.message) ? ' — la table n\'existe pas encore : lancer supabase-demandes.sql dans Supabase.' : ''}</div>
+      </div>`;
+  }
+})();

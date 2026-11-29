@@ -27,6 +27,8 @@ export default defineConfig({
         pilotage: resolve(__dirname, 'pilotage.html'),
         // Audience du site (mesure maison, src/js/audience.js) ; administrateur seulement.
         audience: resolve(__dirname, 'audience.html'),
+        // Tableau des demandes des formulaires (supabase-demandes.sql) ; administrateur seulement.
+        demandes: resolve(__dirname, 'demandes.html'),
         // Moteur de pilotage, construit à côté du portail ; non lié depuis le site.
         moteur: resolve(__dirname, 'moteur.html'),
         dossier: resolve(__dirname, 'dossier.html'),

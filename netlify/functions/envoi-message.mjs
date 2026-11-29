@@ -103,11 +103,64 @@ export default async (req) => {
     }),
   });
 
+  // Le tableau des demandes (page /demandes) : rangé même si le mail échoue,
+  // pour qu'aucune demande ne se perde. Une erreur ici ne bloque jamais l'envoi.
+  await rangerDemande({ nom, email, telephone, matiere, message, visiteur }).catch((e) =>
+    console.error('Tableau des demandes :', e?.message || e));
+
   if (!reponse.ok) {
     console.error('Brevo a refusé :', reponse.status, await reponse.text());
     return Response.json({ ok: false }, { status: 502, headers: cors });
   }
   return Response.json({ ok: true }, { headers: cors });
 };
+
+const SUPABASE_URL = 'https://drfgfpyxviflnqegvwde.supabase.co';
+
+/**
+ * Range la demande dans carmine_demandes (supabase-demandes.sql), avec la
+ * page par laquelle la famille est arrivée, lue dans carmine_audience.
+ * Clé service : SUPABASE_SERVICE_KEY, variable Netlify, jamais dans le navigateur.
+ */
+async function rangerDemande({ nom, email, telephone, matiere, message, visiteur }) {
+  const service = process.env.SUPABASE_SERVICE_KEY;
+  if (!service) throw new Error('SUPABASE_SERVICE_KEY absente des variables Netlify');
+  const entetes = { apikey: service, authorization: `Bearer ${service}`, 'content-type': 'application/json' };
+
+  // Page d'arrivée : première page vue par ce navigateur, et d'où il venait.
+  let entree = null;
+  let provenance = null;
+  if (visiteur) {
+    const r = await fetch(
+      `${SUPABASE_URL}/rest/v1/carmine_audience?visiteur=eq.${visiteur}&type=eq.vue&select=page,provenance&order=id.asc&limit=20`,
+      { headers: entetes });
+    if (r.ok) {
+      const vues = await r.json();
+      if (vues.length) {
+        entree = vues[0].page;
+        provenance = (vues.find((v) => v.provenance) || {}).provenance || null;
+      }
+    }
+  }
+
+  const cours = /gregmittelette\.com/i.test(matiere);
+  const ligne = {
+    site: cours ? 'Cours' : 'Carmine',
+    nom,
+    email: email || null,
+    telephone: telephone || null,
+    objet: (matiere || '').replace(/\s*\(gregmittelette\.com\)\s*:?\s*/i, ' ').replace(/^Cours\s*(EN)?\s*/i, '').trim() || matiere || null,
+    message: message || null,
+    visiteur: visiteur || null,
+    entree,
+    provenance,
+  };
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/carmine_demandes`, {
+    method: 'POST',
+    headers: { ...entetes, prefer: 'return=minimal' },
+    body: JSON.stringify(ligne),
+  });
+  if (!r.ok) throw new Error(`Supabase ${r.status} ${await r.text()}`);
+}
 
 export const config = { path: '/api/envoi-message' };
