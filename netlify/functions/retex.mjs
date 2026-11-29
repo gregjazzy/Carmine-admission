@@ -2,6 +2,7 @@
  * RETEX entretien : reçoit le formulaire de la page /retex et le range dans
  * carmine_retex (supabase-retex.sql), avec la clé service. Pas de mail : les
  * réponses se lisent dans le portail (page /demandes, « RETEX reçus »).
+ * Fait passer la demande liée de « RETEX entretien envoyé » à « Prestation terminée ».
  */
 const SUPABASE_URL = 'https://drfgfpyxviflnqegvwde.supabase.co';
 const EPREUVES = ['maths', 'francais', 'anglais', 'raisonnement', 'entretien', 'autre'];
@@ -57,6 +58,15 @@ export default async (req) => {
   if (!r.ok) {
     console.error('RETEX :', r.status, await r.text());
     return Response.json({ ok: false }, { status: 502 });
+  }
+  // La demande de la famille passe de « RETEX entretien envoyé » à « Prestation terminée ».
+  // Un autre état (Client, En cours…) n'est pas touché : Greg l'a choisi.
+  if (ligne.demande_id) {
+    const etat = encodeURIComponent('RETEX entretien envoyé');
+    await fetch(`${SUPABASE_URL}/rest/v1/carmine_demandes?id=eq.${ligne.demande_id}&statut=eq.${etat}`, {
+      method: 'PATCH', headers: entetes,
+      body: JSON.stringify({ statut: 'Prestation terminée', maj: new Date().toISOString() }),
+    }).catch((e) => console.error('RETEX, état de la demande :', e));
   }
   return Response.json({ ok: true });
 };

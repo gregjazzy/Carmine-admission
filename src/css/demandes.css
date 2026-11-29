@@ -55,3 +55,10 @@
 .dm-retex-un { border-top: 1px solid var(--border-subtle); margin-top: 0.7rem; padding-top: 0.7rem; }
 .dm-retex-k { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin: 0.5rem 0 0.15rem; }
 .dm-retex-t { white-space: pre-wrap; margin: 0; font-size: 0.9rem; }
+.dm-retex-recu { color: #1E6B3A; }
+.dm-fiche { margin-top: 0.6rem; }
+.dm-fiche-corps { background: var(--bg-secondary, #FAF8F3); border-radius: var(--radius-sm); padding: 0.3rem 0.9rem 0.8rem; margin: 0.4rem 0 0.6rem; font-size: 0.9rem; }
+.dm-fiche-corps ul, .dm-pistes ul { margin: 0.2rem 0 0.4rem 1.1rem; padding: 0; }
+.dm-fiche-p { margin: 0.25rem 0; }
+.dm-pistes { margin-top: 0.5rem; font-size: 0.9rem; }
+.dm-pistes > summary { cursor: pointer; color: var(--gold-primary); }

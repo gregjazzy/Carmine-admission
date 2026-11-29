@@ -59,3 +59,23 @@ alter table carmine_demandes add constraint carmine_demandes_statut_check check 
   'À répondre', 'Sans réponse de Greg', 'En cours', 'Appel fixé',
   'Proposition envoyée', 'Cours fixé', 'Client', 'RETEX entretien envoyé',
   'Prestation terminée', 'Perdu', 'Hors offre'));
+
+-- Fiche de synthèse par école, rédigée par Claude à partir de tous les RETEX
+-- de l'école (fonction Edge fiche-ecole-retex). Refaite quand un RETEX arrive.
+create table if not exists carmine_retex_fiches (
+  ecole_code     text primary key,
+  ecole          text not null,
+  contenu        text,
+  pistes_articles text,
+  nb_retex       int not null default 0,
+  dernier_retex  timestamptz,
+  maj            timestamptz not null default now(),
+  modele         text
+);
+alter table carmine_retex_fiches enable row level security;
+revoke all on carmine_retex_fiches from anon;
+grant select, delete on carmine_retex_fiches to authenticated;
+drop policy if exists "admin lit les fiches retex" on carmine_retex_fiches;
+create policy "admin lit les fiches retex" on carmine_retex_fiches for select using (carmine_is_admin());
+drop policy if exists "admin efface les fiches retex" on carmine_retex_fiches;
+create policy "admin efface les fiches retex" on carmine_retex_fiches for delete using (carmine_is_admin());

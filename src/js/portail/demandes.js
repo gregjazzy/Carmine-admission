@@ -9,6 +9,7 @@
  */
 import supabase from '../supabase.js';
 import { getProfile } from './data.js';
+import { ECOLES } from '../ecoles-offre-liste.js';
 import '../../css/audience.css';
 import '../../css/demandes.css';
 
@@ -27,7 +28,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
 const jour = (iso) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'Europe/Paris' });
 
 let lignes = [];
-const vue = { etat: '', site: '', classees: false, ordre: 'desc' };
+const vue = { etat: '', site: '', classees: false, ordre: 'desc', ouverts: new Set() };
 
 /** D'où venait la famille, en clair. */
 function source(p) {
@@ -81,6 +82,7 @@ function ligne(l) {
         <span class="dm-k">Contact</span><span>${contact || '—'}</span>
         <span class="dm-k">Arrivée</span><span>${arrivee}</span>
         <span class="dm-k">Ta réponse</span><span>${esc(l.reponse || 'Pas encore notée')}</span>
+        ${retexDe(l.id) ? `<span class="dm-k">RETEX</span><span class="dm-retex-recu">Reçu le ${esc(jour(retexDe(l.id).cree_le))}, voir « RETEX reçus » en bas</span>` : ''}
         ${liens ? `<span class="dm-liens">${liens}</span>` : ''}
       </div>
       <div class="dm-suivi">
@@ -133,28 +135,134 @@ function lienRetex(l) {
   return u.toString();
 }
 
+const retexDe = (id) => retex.find((r) => r.demande_id === id);
+
+/* Une même école s'écrit de plusieurs façons (« EJM », « École Jeannine Manuel ») :
+   on la reconnaît d'après la liste des écoles de la page des offres. */
+const plat = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const ALIAS = { ejm: 'jeannine-manuel', alsacienne: 'ecole-alsacienne', stan: 'stanislas', h4: 'henri-iv', llg: 'louis-le-grand', asp: 'american-school-of-paris', bsp: 'british-school-of-paris', isp: 'international-school-of-paris' };
+function codeEcole(nom) {
+  const p = `-${plat(nom)}-`;
+  for (const [alias, code] of Object.entries(ALIAS)) if (p.includes(`-${alias}-`)) return code;
+  for (const [code, e] of Object.entries(ECOLES)) {
+    if ([code, ...(e.cles || []), plat(e.en)].some((c) => c && p.includes(`-${c}-`))) return code;
+  }
+  return plat(nom) || 'sans-nom';
+}
+const nomEcole = (code, saisi) => ECOLES[code]?.en?.replace(/^the /, '') || saisi;
+
+/* Articles du site sur une école (plan du site), ceux qui parlent du test ou de l'entretien d'abord. */
+let plan = null;
+async function articlesDe(code) {
+  if (!plan) {
+    try { plan = [...(await (await fetch('/sitemap.xml')).text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]); }
+    catch { plan = []; }
+  }
+  const cles = ECOLES[code]?.cles?.length ? ECOLES[code].cles : [code];
+  return plan.filter((u) => /\/blog\/(?!en\/)/.test(u) && cles.some((c) => `-${u.split('/').pop()}-`.includes(`-${c}-`)))
+    .sort((x, y) => Number(/test|entretien|oral|evaluation|admission|integr|prepar/.test(y)) - Number(/test|entretien|oral|evaluation|admission|integr|prepar/.test(x)))
+    .slice(0, 6);
+}
+
+let fiches = new Map();
+const enCours = new Set();
+const erreurs = new Map();
+
+function groupes() {
+  const g = new Map();
+  for (const r of retex) {
+    const code = codeEcole(r.ecole);
+    if (!g.has(code)) g.set(code, { code, nom: nomEcole(code, r.ecole), rs: [] });
+    g.get(code).rs.push(r);
+  }
+  return [...g.values()].sort((a, b) => a.nom.localeCompare(b.nom));
+}
+const aJour = (gr) => {
+  const f = fiches.get(gr.code);
+  return f && f.nb_retex === gr.rs.length && f.dernier_retex >= gr.rs[0].cree_le;
+};
+
+/* Markdown simple des fiches : titres ##, puces, gras. */
+function md(t) {
+  const lignesMd = esc(t).split('\n');
+  let html = ''; let liste = false;
+  for (const x of lignesMd) {
+    const puce = /^\s*[-*] (.*)/.exec(x);
+    if (puce && !liste) { html += '<ul>'; liste = true; }
+    if (!puce && liste) { html += '</ul>'; liste = false; }
+    if (/^#{2,3} /.test(x)) html += `<p class="dm-retex-k">${x.replace(/^#+ /, '')}</p>`;
+    else if (puce) html += `<li>${puce[1]}</li>`;
+    else if (x.trim()) html += `<p class="dm-fiche-p">${x}</p>`;
+  }
+  return (html + (liste ? '</ul>' : '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+}
+
+function blocFiche(gr) {
+  const f = fiches.get(gr.code);
+  const etat = enCours.has(gr.code) ? 'Claude rédige la fiche de synthèse… (une à deux minutes)'
+    : erreurs.has(gr.code) ? `La fiche n'a pas pu être faite : ${erreurs.get(gr.code)}`
+    : f && !aJour(gr) ? 'Un nouveau RETEX est arrivé : la fiche va être refaite.' : '';
+  return `
+    <div class="dm-fiche">
+      ${etat ? `<p class="dm-objet">${esc(etat)}</p>` : ''}
+      ${f ? `<p class="dm-objet">Fiche de synthèse de ${f.nb_retex} retour${f.nb_retex > 1 ? 's' : ''}, faite le ${esc(jour(f.maj))} ·
+        <button type="button" class="lien-nu dm-refaire" data-code="${esc(gr.code)}">Refaire la fiche</button></p>
+        <div class="dm-fiche-corps">${md(f.contenu || '')}</div>
+        <details class="dm-pistes"><summary>Pistes pour les articles du site sur cette école</summary>${md(f.pistes_articles || '')}
+          <p class="dm-objet">Pour les appliquer, demande-le à Claude : « mets à jour les articles ${esc(gr.nom)} avec les pistes RETEX ».</p></details>`
+        : !etat ? `<p class="dm-objet"><button type="button" class="lien-nu dm-refaire" data-code="${esc(gr.code)}">Faire la fiche de synthèse</button></p>` : ''}
+    </div>`;
+}
+
 function blocRetex() {
   if (!retex.length) {
     return `<h2 class="section-title">RETEX reçus</h2>
       <div class="empty-state">Aucun retour d'expérience pour l'instant. Après l'entretien ou le test d'une famille, clique sur « Lien RETEX » dans sa ligne, envoie-lui le lien, puis passe-la en « RETEX entretien envoyé ».</div>`;
   }
-  const parEcole = new Map();
-  for (const r of retex) parEcole.set(r.ecole, [...(parEcole.get(r.ecole) || []), r]);
   const bloc = (titre, t) => (t ? `<p class="dm-retex-k">${esc(titre)}</p><p class="dm-retex-t">${esc(t)}</p>` : '');
-  return `<h2 class="section-title">RETEX reçus</h2>
-    <div class="dm-liste">${[...parEcole.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([ecole, rs]) => `
-      <details class="dm-ligne dm-retex-bloc">
-        <summary><b>${esc(ecole)}</b> — ${rs.length} retour${rs.length > 1 ? 's' : ''}</summary>
-        ${rs.map((r) => `
+  return `<h2 class="section-title" id="retex-recus">RETEX reçus</h2>
+    <p class="aud-note">Un bloc par école. En tête, la fiche de synthèse que Claude rédige à partir de tous les retours de l'école, refaite toute seule quand un nouveau RETEX arrive ; en dessous, chaque retour tel que la famille l'a écrit.</p>
+    <div class="dm-liste">${groupes().map((gr) => `
+      <details class="dm-ligne dm-retex-bloc" data-code="${esc(gr.code)}"${vue.ouverts.has(gr.code) ? ' open' : ''}>
+        <summary><b>${esc(gr.nom)}</b> — ${gr.rs.length} retour${gr.rs.length > 1 ? 's' : ''}</summary>
+        ${blocFiche(gr)}
+        <details class="dm-pistes"><summary>Les retours un par un</summary>
+        ${gr.rs.map((r) => `
           <div class="dm-retex-un">
-            <p class="dm-objet">${esc([r.classe, r.date_epreuve && jour(r.date_epreuve), r.deroule, (r.epreuves || []).map((e) => EPREUVES[e] || e).join(', '),
+            <p class="dm-objet">${esc([r.ecole, r.classe, r.date_epreuve && jour(r.date_epreuve), r.deroule, (r.epreuves || []).map((e) => EPREUVES[e] || e).join(', '),
               r.difficulte && `difficulté ${r.difficulte}/5`, r.resultat, r.famille].filter(Boolean).join(' · '))}</p>
             ${bloc('Récit de la famille', r.recit)}
             ${(r.personnes || []).length ? `<p class="dm-retex-k">Personnes rencontrées</p><p class="dm-retex-t">${(r.personnes || []).map((x) => esc([[x.prenom, x.nom].filter(Boolean).join(' '), x.role].filter(Boolean).join(' — '))).join('<br>')}</p>` : ''}
             ${bloc('Épreuves écrites', r.contenu_epreuves)}${bloc("Questions à l'élève", r.questions_eleve)}
             ${bloc('Questions aux parents', r.questions_parents)}${bloc('Autre', r.commentaire)}
           </div>`).join('')}
+        </details>
       </details>`).join('')}</div>`;
+}
+
+/* Rédige (ou refait) la fiche d'une école ; les écoles en retard passent une par une. */
+async function faireFiche(code) {
+  const gr = groupes().find((g) => g.code === code);
+  if (!gr || enCours.has(code)) return;
+  enCours.add(code); erreurs.delete(code); rendu();
+  try {
+    const { data, error } = await supabase.functions.invoke('fiche-ecole-retex', {
+      body: { ecole_code: code, ecole: gr.nom, retex_ids: gr.rs.map((r) => r.id), articles: await articlesDe(code) },
+    });
+    if (error) {
+      let detail = error.message;
+      try { detail = (await error.context.json()).error || detail; } catch { /* corps illisible */ }
+      throw new Error(detail);
+    }
+    fiches.set(code, data.fiche);
+  } catch (e) {
+    erreurs.set(code, /not found|404|Failed to send/i.test(e.message) ? 'la fonction fiche-ecole-retex n\'est pas encore déployée dans Supabase.' : e.message);
+  }
+  enCours.delete(code); rendu();
+}
+async function fichesEnRetard() {
+  for (const gr of groupes()) if (!aJour(gr) && !erreurs.has(gr.code)) await faireFiche(gr.code);
 }
 
 async function enregistrer(id, champs, ok) {
@@ -182,6 +290,8 @@ app.addEventListener('click', async (e) => {
     setTimeout(() => { ok.textContent = ''; }, 6000);
     return;
   }
+  const refaire = e.target.closest('.dm-refaire');
+  if (refaire) { erreurs.delete(refaire.dataset.code); faireFiche(refaire.dataset.code); return; }
   const retirer = e.target.closest('.dm-retirer');
   if (retirer) {
     const art = retirer.closest('.dm-ligne');
@@ -189,6 +299,13 @@ app.addEventListener('click', async (e) => {
     if (await enregistrer(l.id, { retire: !l.retire }, art.querySelector('.dm-ok'))) rendu();
   }
 });
+
+// Garde ouverts les blocs d'école d'un rendu à l'autre (la fiche se rafraîchit pendant la lecture).
+app.addEventListener('toggle', (e) => {
+  const d = e.target;
+  if (!d.classList?.contains('dm-retex-bloc')) return;
+  if (d.open) vue.ouverts.add(d.dataset.code); else vue.ouverts.delete(d.dataset.code);
+}, true);
 
 app.addEventListener('change', async (e) => {
   const t = e.target;
@@ -229,7 +346,10 @@ app.addEventListener('change', async (e) => {
     lignes = data;
     const r = await supabase.from('carmine_retex').select('*').order('cree_le', { ascending: false }).limit(1000);
     retex = r.error ? [] : r.data;
+    const f = await supabase.from('carmine_retex_fiches').select('*');
+    fiches = new Map((f.error ? [] : f.data).map((x) => [x.ecole_code, x]));
     rendu();
+    fichesEnRetard();
   } catch (err) {
     app.innerHTML = `
       <div class="portal__inner portal__inner--narrow">
