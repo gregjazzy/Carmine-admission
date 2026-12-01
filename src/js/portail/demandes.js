@@ -128,12 +128,13 @@ function rendu() {
 let fichesEleve = [];
 const ficheDe = (id) => fichesEleve.find((f) => f.demande_id === id);
 
-/** Lien de la fiche : prénom deviné d'après le nom de la demande (« Blandin Sixtine » → Sixtine). */
+/** Lien de la fiche : prénom = premier mot du nom de la demande (« Sixtine Blandin » → Sixtine).
+ *  Si la demande porte le nom d'un parent, corriger p= dans le lien avant de l'envoyer. */
 function lienFiche(l) {
   const u = new URL('https://carmine-admission.com/fiche-eleve');
   u.searchParams.set('d', l.id);
   const mots = String(l.nom || '').trim().split(/\s+/);
-  const prenom = mots.length > 1 ? mots[mots.length - 1] : '';
+  const prenom = mots.length > 1 ? mots[0] : '';
   if (prenom) u.searchParams.set('p', prenom);
   return u.toString();
 }
