@@ -172,7 +172,9 @@ for (const [file, fr, enP] of PAGES) {
 ajoute('/fields/', dateDe('public/fields/index.html', '/fields/'), 'monthly', '0.7');
 ajoute('/blog', dateDe('blog.html', '/blog'), 'weekly', '0.8');
 ajoute('/blog/en/', dateDe('blog/en/index.html', '/blog/en/'), 'weekly', '0.8');
-const articles = (dir) => readdirSync(resolve(SITE, dir)).filter((f) => f.endsWith('.html') && !f.startsWith('_') && f !== 'index.html').sort();
+// Une page en noindex (retirée de l'index, 1er déc. 2026) ne va pas dans le sitemap.
+const articles = (dir) => readdirSync(resolve(SITE, dir)).filter((f) => f.endsWith('.html') && !f.startsWith('_') && f !== 'index.html'
+  && !/<meta name="robots" content="noindex/.test(lire(dir + '/' + f))).sort();
 for (const f of articles('blog')) { const loc = '/blog/' + f.replace(/\.html$/, ''); ajoute(loc, dateDe('blog/' + f, loc), 'monthly', '0.6'); }
 for (const f of articles('blog/en')) { const loc = '/blog/en/' + f.replace(/\.html$/, ''); ajoute(loc, dateDe('blog/en/' + f, loc), 'monthly', '0.6'); }
 
