@@ -10,6 +10,7 @@
 import supabase from '../supabase.js';
 import { getProfile } from './data.js';
 import { ECOLES } from '../ecoles-offre-liste.js';
+import { SECTIONS } from '../fiche-eleve-questions.js';
 import '../../css/audience.css';
 import '../../css/demandes.css';
 
@@ -77,11 +78,13 @@ function ligne(l) {
         <div class="dm-nom">${esc(l.nom)} <span class="dm-site dm-site--${l.site === 'Cours' ? 'cours' : 'carmine'}">${esc(l.site)}</span></div>
         <div class="dm-objet">${esc(l.objet || '')}</div>
         ${court ? `<p class="dm-msg" title="${esc(corps)}">${esc(court)}</p>` : ''}
+        ${blocFicheEleve(l.id)}
       </div>
       <div class="dm-infos">
         <span class="dm-k">Contact</span><span>${contact || '—'}</span>
         <span class="dm-k">Arrivée</span><span>${arrivee}</span>
         <span class="dm-k">Ta réponse</span><span>${esc(l.reponse || 'Pas encore notée')}</span>
+        ${ficheDe(l.id) ? `<span class="dm-k">Fiche élève</span><span class="dm-retex-recu">Reçue le ${esc(jour(ficheDe(l.id).cree_le))}</span>` : ''}
         ${retexDe(l.id) ? `<span class="dm-k">RETEX</span><span class="dm-retex-recu">Reçu le ${esc(jour(retexDe(l.id).cree_le))}, voir « RETEX reçus » en bas</span>` : ''}
         ${liens ? `<span class="dm-liens">${liens}</span>` : ''}
       </div>
@@ -89,7 +92,8 @@ function ligne(l) {
         <select class="dm-etat dm-etat--${COULEUR[l.statut] || 'gris'}" id="etat-${esc(l.id)}" aria-label="État de la demande de ${esc(l.nom)}">${options}</select>
         <textarea class="dm-note" id="note-${esc(l.id)}" rows="2" placeholder="Note : prochaine étape, montant…" aria-label="Note sur ${esc(l.nom)}">${esc(l.note || '')}</textarea>
         <div class="dm-bas">
-          <span><button type="button" class="lien-nu dm-retex" title="Copie le lien du formulaire de retour d'expérience à envoyer à la famille">Lien RETEX</button> ·
+          <span><button type="button" class="lien-nu dm-fiche-lien" title="Copie le lien de la fiche de présentation à envoyer à l'élève">Lien fiche élève</button> ·
+          <button type="button" class="lien-nu dm-retex" title="Copie le lien du formulaire de retour d'expérience à envoyer à la famille">Lien RETEX</button> ·
           <button type="button" class="lien-nu dm-retirer">${l.retire ? 'Remettre dans le suivi' : 'Retirer du suivi'}</button></span>
           <span class="dm-ok" aria-live="polite"></span>
         </div>
@@ -117,6 +121,41 @@ function rendu() {
       <div class="dm-liste">${liste.length ? liste.map(ligne).join('') : '<div class="empty-state">Aucune demande pour ce filtre.</div>'}</div>
       ${blocRetex()}
     </div>`;
+}
+
+/* ── Fiche de présentation de l'élève (supabase-fiches-eleve.sql) ── */
+
+let fichesEleve = [];
+const ficheDe = (id) => fichesEleve.find((f) => f.demande_id === id);
+
+/** Lien de la fiche : prénom deviné d'après le nom de la demande (« Blandin Sixtine » → Sixtine). */
+function lienFiche(l) {
+  const u = new URL('https://carmine-admission.com/fiche-eleve');
+  u.searchParams.set('d', l.id);
+  const mots = String(l.nom || '').trim().split(/\s+/);
+  const prenom = mots.length > 1 ? mots[mots.length - 1] : '';
+  if (prenom) u.searchParams.set('p', prenom);
+  return u.toString();
+}
+
+/** Les réponses de la fiche, dans l'ordre des questions, repliées. */
+function blocFicheEleve(id) {
+  const f = ficheDe(id);
+  if (!f) return '';
+  const r = f.reponses || {};
+  const bloc = (titre, t) => (t ? `<p class="dm-retex-k">${esc(titre)}</p><p class="dm-retex-t">${esc(t)}</p>` : '');
+  const corps = SECTIONS.map((s) => {
+    const html = s.elements.map((el) => {
+      if (el.type === 'champs') return el.champs.map(([k, lib]) => bloc(lib, r.champs?.[k])).join('');
+      if (el.type === 'texte') return bloc(el.libelle, r.champs?.[el.cle]);
+      const lignesT = r.tableaux?.[el.cle] || [];
+      if (!lignesT.length) return '';
+      return `<p class="dm-retex-k">${esc(el.libelle || s.titre)}</p>${lignesT.map((x) => `<p class="dm-retex-t">• ${
+        el.colonnes.filter(([k]) => x[k]).map(([k, lib]) => `${esc(lib)} : ${esc(x[k])}`).join(' · ')}</p>`).join('')}`;
+    }).join('');
+    return html ? `<p class="dm-fiche-section">${esc(s.titre)}</p>${html}` : '';
+  }).join('');
+  return `<details class="dm-fiche"><summary>Fiche de présentation${f.prenom ? ` de ${esc(f.prenom)}` : ''}, reçue le ${esc(jour(f.cree_le))}</summary>${corps}</details>`;
 }
 
 /* ── RETEX entretien (supabase-retex.sql) ───────────────────── */
@@ -279,6 +318,16 @@ async function enregistrer(id, champs, ok) {
 app.addEventListener('click', async (e) => {
   const puce = e.target.closest('.dm-puce');
   if (puce) { vue.etat = vue.etat === puce.dataset.etat ? '' : puce.dataset.etat; rendu(); return; }
+  const boutonFiche = e.target.closest('.dm-fiche-lien');
+  if (boutonFiche) {
+    const art = boutonFiche.closest('.dm-ligne');
+    const lien = lienFiche(lignes.find((x) => x.id === art.dataset.id));
+    const ok = art.querySelector('.dm-ok');
+    try { await navigator.clipboard.writeText(lien); ok.textContent = 'Lien de la fiche copié : colle-le dans ton message'; }
+    catch { ok.textContent = lien; }
+    setTimeout(() => { ok.textContent = ''; }, 6000);
+    return;
+  }
   const boutonRetex = e.target.closest('.dm-retex');
   if (boutonRetex) {
     const art = boutonRetex.closest('.dm-ligne');
@@ -346,6 +395,8 @@ app.addEventListener('change', async (e) => {
     lignes = data;
     const r = await supabase.from('carmine_retex').select('*').order('cree_le', { ascending: false }).limit(1000);
     retex = r.error ? [] : r.data;
+    const fe = await supabase.from('carmine_fiches_eleve').select('*').order('cree_le', { ascending: false }).limit(1000);
+    fichesEleve = fe.error ? [] : fe.data;
     const f = await supabase.from('carmine_retex_fiches').select('*');
     fiches = new Map((f.error ? [] : f.data).map((x) => [x.ecole_code, x]));
     rendu();

@@ -62,3 +62,8 @@
 .dm-fiche-p { margin: 0.25rem 0; }
 .dm-pistes { margin-top: 0.5rem; font-size: 0.9rem; }
 .dm-pistes > summary { cursor: pointer; color: var(--gold-primary); }
+
+/* Fiche de présentation de l'élève (src/js/fiche-eleve.js), repliée dans la ligne de la demande. */
+.dm-fiche { margin-top: 0.6rem; }
+.dm-fiche summary { cursor: pointer; color: #1E6B3A; font-size: 0.9rem; }
+.dm-fiche-section { font-family: var(--font-heading); font-weight: 600; margin: 0.9rem 0 0.1rem; }

@@ -1,0 +1,54 @@
+/* Fiche de présentation de l'élève — page /fiche-eleve (src/js/fiche-eleve.js). */
+
+.fe-inner { max-width: 780px; }
+.fe-surtitre { text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--gold-primary); margin: 0 0 .4rem; }
+.fe-titre { margin-bottom: var(--space-md); }
+.fe-intro { background: #fff; border: 1px solid rgba(0,0,0,.08); border-left: 3px solid var(--gold-primary); border-radius: 10px; padding: 1.1rem 1.4rem; margin-bottom: var(--space-xl); }
+.fe-intro p { color: var(--text-secondary); line-height: 1.7; margin: 0 0 .6rem; }
+.fe-intro strong { color: var(--text-primary); }
+.fe-signe { font-family: var(--font-heading); color: var(--text-primary) !important; margin: 0 !important; }
+
+.fe-section { margin: 0 0 var(--space-xl); }
+.fe-section h2 { font-family: var(--font-heading); font-size: 1.35rem; font-weight: 600; color: var(--text-primary); margin: 0 0 .3rem; display: flex; align-items: baseline; gap: .6rem; }
+.fe-section h2 span { color: var(--gold-primary); font-size: 1.1rem; }
+.fe-section h2::after { content: ''; flex: 1; height: 1px; background: rgba(0,0,0,.08); align-self: center; }
+.fe-aide, .fe-libelle { color: var(--text-secondary); font-size: .95rem; margin: .2rem 0 .8rem; }
+.fe-libelle { color: var(--text-primary); font-weight: 500; }
+
+.fe-champs { display: grid; gap: 0; border: 1px solid rgba(0,0,0,.1); border-radius: 10px; overflow: hidden; background: #fff; margin: .8rem 0 1.2rem; }
+.fe-champ { display: grid; grid-template-columns: minmax(180px, 38%) 1fr; align-items: stretch; border-top: 1px solid rgba(0,0,0,.08); margin: 0; }
+.fe-champ:first-child { border-top: 0; }
+.fe-champ span { background: #f6f3ea; padding: .7rem .9rem; font-weight: 500; font-size: .92rem; color: var(--text-primary); }
+.fe-champ input { border: 0; padding: .7rem .9rem; font: inherit; background: #fff; min-width: 0; }
+.fe-champ input:focus, .fe-cellule input:focus { outline: 2px solid var(--gold-primary); outline-offset: -2px; }
+
+.fe-texte { margin: 0 0 1.1rem; }
+.fe-texte label { display: block; font-weight: 500; color: var(--text-primary); margin-bottom: .4rem; }
+.fe-texte textarea { width: 100%; min-height: 5.5rem; resize: vertical; border: 1px solid rgba(0,0,0,.12); border-radius: 10px; padding: .75rem .9rem; font: inherit; line-height: 1.6; background: #fff; overflow: hidden; }
+.fe-texte textarea:focus { outline: 2px solid var(--gold-primary); outline-offset: -1px; border-color: transparent; }
+
+.fe-tableau { margin: .4rem 0 1.2rem; }
+.fe-lignes { display: grid; gap: .6rem; }
+.fe-ligne { display: grid; grid-template-columns: repeat(var(--nb), minmax(0, 1fr)); gap: 0; border: 1px solid rgba(0,0,0,.1); border-radius: 10px; overflow: hidden; background: #fff; }
+.fe-cellule { display: flex; flex-direction: column; border-left: 1px solid rgba(0,0,0,.08); margin: 0; }
+.fe-cellule:first-child { border-left: 0; }
+.fe-cellule span { font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); padding: .5rem .7rem 0; }
+.fe-cellule input { border: 0; padding: .3rem .7rem .6rem; font: inherit; min-width: 0; background: transparent; }
+.fe-ajouter { background: none; border: 0; padding: .5rem 0 0; font: inherit; color: var(--gold-primary); cursor: pointer; text-decoration: underline; }
+
+.fe-pot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.fe-envoi { border-top: 1px solid rgba(0,0,0,.1); padding-top: var(--space-lg); }
+.fe-envoi p { color: var(--text-secondary); }
+.fe-statut { color: #8A3730 !important; margin-top: var(--space-md); }
+.fe-brouillon { position: fixed; right: 1rem; bottom: 1rem; margin: 0; font-size: .8rem; color: var(--text-secondary); background: rgba(255,255,255,.9); padding: .3rem .6rem; border-radius: 6px; }
+.fe-brouillon:empty { display: none; }
+.fe-merci { text-align: center; padding: var(--space-2xl) 0; font-size: 1.1rem; }
+.fe-coche { font-size: 3.5rem; margin-bottom: var(--space-md); color: var(--gold-primary); }
+
+@media (max-width: 640px) {
+  .fe-champ { grid-template-columns: 1fr; }
+  .fe-champ span { padding-bottom: .4rem; }
+  .fe-ligne { grid-template-columns: 1fr; }
+  .fe-cellule { border-left: 0; border-top: 1px solid rgba(0,0,0,.08); }
+  .fe-cellule:first-child { border-top: 0; }
+}

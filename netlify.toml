@@ -193,6 +193,12 @@
   status = 301
   force = true
 
+[[redirects]]
+  from = "/fiche-eleve.html"
+  to = "/fiche-eleve"
+  status = 301
+  force = true
+
 # La démonstration, elle, est publique : ni no-store ni noindex, c'est une
 # page vitrine à part entière.
 [[redirects]]
@@ -239,6 +245,12 @@
 [[headers]]
   for = "/retex"
   [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/fiche-eleve"
+  [headers.values]
+    Cache-Control = "no-store"
     X-Robots-Tag = "noindex, nofollow"
 
 # Le blog anglais est un dossier : sans cette règle, /blog/en sans barre

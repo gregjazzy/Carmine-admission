@@ -31,6 +31,8 @@ export default defineConfig({
         demandes: resolve(__dirname, 'demandes.html'),
         // RETEX entretien : formulaire de retour d'expérience des familles (supabase-retex.sql) ; non indexé.
         retex: resolve(__dirname, 'retex.html'),
+        // Fiche de présentation de l'élève avant le diagnostic (supabase-fiches-eleve.sql) ; non indexée.
+        ficheEleve: resolve(__dirname, 'fiche-eleve.html'),
         // Moteur de pilotage, construit à côté du portail ; non lié depuis le site.
         moteur: resolve(__dirname, 'moteur.html'),
         dossier: resolve(__dirname, 'dossier.html'),
