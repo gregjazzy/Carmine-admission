@@ -780,15 +780,7 @@
   to = "/blog/admission-jeannine-manuel-6eme-4eme-2nde"
   status = 301
 
-[[redirects]]
-  from = "/aiglon-college-admission-test-prix"
-  to = "/blog/aiglon-college-admission-test-prix"
-  status = 301
 
-[[redirects]]
-  from = "/american-school-of-paris-prix-admission"
-  to = "/blog/american-school-of-paris-prix-admission"
-  status = 301
 
 [[redirects]]
   from = "/annee-de-cesure-apres-le-bac"
@@ -800,10 +792,6 @@
   to = "/blog/bachelor-hec-bocconi-essec-centralesupelec"
   status = 301
 
-[[redirects]]
-  from = "/bachelor-polytechnique-admission-prix-columbia"
-  to = "/blog/bachelor-polytechnique-admission-prix-columbia"
-  status = 301
 
 [[redirects]]
   from = "/bfi-jeannine-manuel-post-bac"
@@ -825,10 +813,6 @@
   to = "/blog/bourse-universite-americaine-etudiant-francais"
   status = 301
 
-[[redirects]]
-  from = "/british-school-of-paris-tarifs-admission"
-  to = "/blog/british-school-of-paris-tarifs-admission"
-  status = 301
 
 [[redirects]]
   from = "/calendrier-inscriptions-colleges-lycees-prives-paris"
@@ -855,10 +839,6 @@
   to = "/blog/coach-parcoursup"
   status = 301
 
-[[redirects]]
-  from = "/college-beau-soleil-villars-admission-prix"
-  to = "/blog/college-beau-soleil-villars-admission-prix"
-  status = 301
 
 [[redirects]]
   from = "/comment-entrer-jeannine-manuel-guide"
@@ -1030,10 +1010,6 @@
   to = "/blog/ecole-internationale-lyon-bordeaux-nice"
   status = 301
 
-[[redirects]]
-  from = "/eib-paris-tarifs-admission"
-  to = "/blog/eib-paris-tarifs-admission"
-  status = 301
 
 [[redirects]]
   from = "/entrer-a-stanford-bac-francais"
@@ -1220,10 +1196,6 @@
   to = "/blog/internat-suisse-prix-lequel-choisir"
   status = 301
 
-[[redirects]]
-  from = "/international-school-of-paris-marymount-prix"
-  to = "/blog/international-school-of-paris-marymount-prix"
-  status = 301
 
 [[redirects]]
   from = "/jeannine-manuel-refuse-alternatives"
@@ -1300,20 +1272,12 @@
   to = "/blog/lycee-francais-geneve-ferney-florimont"
   status = 301
 
-[[redirects]]
-  from = "/lycee-francais-international-bangkok-lfib-admission-prix"
-  to = "/blog/lycee-francais-international-bangkok-lfib-admission-prix"
-  status = 301
 
 [[redirects]]
   from = "/lycee-francais-madrid-admission-prix"
   to = "/blog/lycee-francais-madrid-admission-prix"
   status = 301
 
-[[redirects]]
-  from = "/lycee-francais-new-york-admission-test-prix"
-  to = "/blog/lycee-francais-new-york-admission-test-prix"
-  status = 301
 
 [[redirects]]
   from = "/lycee-international-saint-germain-en-laye"
@@ -1605,10 +1569,6 @@
   to = "/blog/systeme-universitaire-americain"
   status = 301
 
-[[redirects]]
-  from = "/tasis-suisse-admission-prix-bourses"
-  to = "/blog/tasis-suisse-admission-prix-bourses"
-  status = 301
 
 [[redirects]]
   from = "/test-integration-jeannine-manuel"
@@ -1650,25 +1610,13 @@
   to = "/blog/why-us-essay-supplemental-essays"
   status = 301
 
-[[redirects]]
-  from = "/en/aiglon-college-admission-fees"
-  to = "/blog/en/aiglon-college-admission-fees"
-  status = 301
 
-[[redirects]]
-  from = "/en/american-school-of-paris-tuition-admission"
-  to = "/blog/en/american-school-of-paris-tuition-admission"
-  status = 301
 
 [[redirects]]
   from = "/en/bcpst-prepa-grades-needed"
   to = "/blog/en/bcpst-prepa-grades-needed"
   status = 301
 
-[[redirects]]
-  from = "/en/beau-soleil-villars-admission-fees"
-  to = "/blog/en/beau-soleil-villars-admission-fees"
-  status = 301
 
 [[redirects]]
   from = "/en/best-high-school-paris-returning-expats"
@@ -1725,10 +1673,6 @@
   to = "/blog/en/british-international-section-france"
   status = 301
 
-[[redirects]]
-  from = "/en/british-school-of-paris-fees-admission"
-  to = "/blog/en/british-school-of-paris-fees-admission"
-  status = 301
 
 [[redirects]]
   from = "/en/career-guidance-assessment-high-school"
@@ -1790,10 +1734,6 @@
   to = "/blog/en/ecole-alsacienne-admission"
   status = 301
 
-[[redirects]]
-  from = "/en/eib-paris-fees-admission"
-  to = "/blog/en/eib-paris-fees-admission"
-  status = 301
 
 [[redirects]]
   from = "/en/english-or-french-school-in-france"
@@ -2005,10 +1945,6 @@
   to = "/blog/en/international-profile-advantage-or-handicap-french-admissions"
   status = 301
 
-[[redirects]]
-  from = "/en/international-school-of-paris-marymount-fees"
-  to = "/blog/en/international-school-of-paris-marymount-fees"
-  status = 301
 
 [[redirects]]
   from = "/en/international-schools-lyon-bordeaux-nice"
@@ -2105,15 +2041,7 @@
   to = "/blog/en/lse-ucl-french-baccalaureate"
   status = 301
 
-[[redirects]]
-  from = "/en/lycee-francais-bangkok-lfib-admission-fees"
-  to = "/blog/en/lycee-francais-bangkok-lfib-admission-fees"
-  status = 301
 
-[[redirects]]
-  from = "/en/lycee-francais-charles-de-gaulle-london-admissions-fees"
-  to = "/blog/en/lycee-francais-charles-de-gaulle-london-admissions-fees"
-  status = 301
 
 [[redirects]]
   from = "/en/lycee-francais-madrid-admission-fees"
