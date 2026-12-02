@@ -1605,10 +1605,6 @@
   to = "/blog/vie-a-phillips-exeter"
   status = 301
 
-[[redirects]]
-  from = "/why-us-essay-supplemental-essays"
-  to = "/blog/why-us-essay-supplemental-essays"
-  status = 301
 
 
 
@@ -2338,10 +2334,6 @@
   to = "/blog/en/studying-law-ai-lawyer"
   status = 301
 
-[[redirects]]
-  from = "/en/studying-medicine-with-ai"
-  to = "/blog/en/studying-medicine-with-ai"
-  status = 301
 
 [[redirects]]
   from = "/en/summer-programs-high-school-students"
@@ -2448,10 +2440,6 @@
   to = "/blog/en/why-maths-matter-top-universities"
   status = 301
 
-[[redirects]]
-  from = "/en/why-us-essay-supplemental-essays"
-  to = "/blog/en/why-us-essay-supplemental-essays"
-  status = 301
 
 [[redirects]]
   from = "/en/yale-admission-french-baccalaureate"
