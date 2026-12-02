@@ -365,7 +365,6 @@ export default defineConfig({
         blogEvaluationsAiglonFautIlPreparer: resolve(__dirname, 'blog/evaluations-aiglon-faut-il-preparer.html'),
         blogEnAiglonCollegeAdmissionProcess: resolve(__dirname, 'blog/en/aiglon-college-admission-process.html'),
         blogAdmissionAiglonCollegeEvaluationsEntretien: resolve(__dirname, 'blog/admission-aiglon-college-evaluations-entretien.html'),
-        blogEnAiglonCollegeFees20262027: resolve(__dirname, 'blog/en/aiglon-college-fees-2026-2027.html'),
         blogPrixAiglonCollegeFrais: resolve(__dirname, 'blog/prix-aiglon-college-frais.html'),
         blogEnLeRoseyStudentProfile: resolve(__dirname, 'blog/en/le-rosey-student-profile.html'),
         blogProfilEleveLeRosey: resolve(__dirname, 'blog/profil-eleve-le-rosey.html'),
