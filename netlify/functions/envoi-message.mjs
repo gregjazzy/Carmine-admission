@@ -21,6 +21,10 @@ const destinataire = (matiere) =>
 // Pas contact@ : Gmail prendrait le message pour un envoi de Greg à lui-même,
 // et « Répondre » n'écrirait pas à la famille.
 const EXPEDITEUR = 'demandes@carmine-admission.com';
+// Les demandes Fields Maths arrivent au nom de Fields Maths, pas de Carmine.
+const expediteur = (matiere) =>
+  /fields maths/i.test(matiere) ? { name: 'Fields Maths', email: 'demandes@fieldsmaths.com' }
+  : { name: 'Carmine Admission', email: EXPEDITEUR };
 // Si Brevo refuse le premier envoi, l'ancien réglage prend le relais.
 const SECOURS = {
   de: process.env.CONTACT_EXPEDITEUR || 'gregjazzy@gmail.com',
@@ -101,11 +105,11 @@ export default async (req) => {
     .filter(Boolean)
     .join('\n');
 
-  const envoyer = (de, a) => fetch('https://api.brevo.com/v3/smtp/email', {
+  const envoyer = (de, a, nomExp = 'Carmine Admission') => fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': cle, 'content-type': 'application/json' },
     body: JSON.stringify({
-      sender: { name: 'Carmine Admission', email: de },
+      sender: { name: nomExp, email: de },
       to: [{ email: a }],
       // répondre au message répond directement au visiteur
       ...(email ? { replyTo: { email, name: nom } } : {}),
@@ -113,7 +117,8 @@ export default async (req) => {
       textContent: texte,
     }),
   });
-  let reponse = await envoyer(EXPEDITEUR, destinataire(matiere));
+  const exp = expediteur(matiere);
+  let reponse = await envoyer(exp.email, destinataire(matiere), exp.name);
   if (!reponse.ok) {
     console.error('Brevo a refusé, envoi de secours :', reponse.status, await reponse.text());
     reponse = await envoyer(SECOURS.de, SECOURS.a);
@@ -160,7 +165,7 @@ async function rangerDemande({ nom, email, telephone, matiere, message, visiteur
     }
   }
 
-  const cours = /gregmittelette\.com/i.test(matiere);
+  const cours = /gregmittelette\.com|fields maths/i.test(matiere);
   const ligne = {
     site: cours ? 'Cours' : 'Carmine',
     nom,
