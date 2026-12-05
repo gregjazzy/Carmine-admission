@@ -21,9 +21,10 @@ const destinataire = (matiere) =>
 // Pas contact@ : Gmail prendrait le message pour un envoi de Greg à lui-même,
 // et « Répondre » n'écrirait pas à la famille.
 const EXPEDITEUR = 'demandes@carmine-admission.com';
-// Les demandes Fields Maths arrivent au nom de Fields Maths, pas de Carmine.
+// Chaque site signe ses demandes : Fields Maths, Greg Mittelette (cours) ou Carmine.
 const expediteur = (matiere) =>
   /fields maths/i.test(matiere) ? { name: 'Fields Maths', email: 'demandes@fieldsmaths.com' }
+  : /gregmittelette\.com/i.test(matiere) ? { name: 'Greg Mittelette', email: 'demandes@gregmittelette.com' }
   : { name: 'Carmine Admission', email: EXPEDITEUR };
 // Si Brevo refuse le premier envoi, l'ancien réglage prend le relais.
 const SECOURS = {
