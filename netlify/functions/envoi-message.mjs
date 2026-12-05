@@ -9,12 +9,23 @@
  * navigateur ne connaît que cette porte, qui ne sait faire qu'une chose :
  * écrire à Carmine.
  *
- * Le destinataire est fixe : personne ne peut se servir de ce relais pour
- * écrire à quelqu'un d'autre.
+ * Les destinataires sont fixes : personne ne peut se servir de ce relais pour
+ * écrire à quelqu'un d'autre. Chaque site écrit à son adresse contact@, et les
+ * trois arrivent dans la boîte centrale de Greg (contact.familles.eleves).
  */
 
-const DESTINATAIRE = process.env.CONTACT_DESTINATAIRE || 'gregjazzy@gmail.com';
-const EXPEDITEUR = process.env.CONTACT_EXPEDITEUR || 'gregjazzy@gmail.com';
+const destinataire = (matiere) =>
+  /fields maths/i.test(matiere) ? 'contact@fieldsmaths.com'
+  : /gregmittelette\.com/i.test(matiere) ? 'contact@gregmittelette.com'
+  : 'contact@carmine-admission.com';
+// Pas contact@ : Gmail prendrait le message pour un envoi de Greg à lui-même,
+// et « Répondre » n'écrirait pas à la famille.
+const EXPEDITEUR = 'demandes@carmine-admission.com';
+// Si Brevo refuse le premier envoi, l'ancien réglage prend le relais.
+const SECOURS = {
+  de: process.env.CONTACT_EXPEDITEUR || 'gregjazzy@gmail.com',
+  a: process.env.CONTACT_DESTINATAIRE || 'gregjazzy@gmail.com',
+};
 
 // Origines autorisées à appeler ce relais : le site, Summit et le site
 // personnel de Greg (cours particuliers, gregmittelette.com).
@@ -90,18 +101,23 @@ export default async (req) => {
     .filter(Boolean)
     .join('\n');
 
-  const reponse = await fetch('https://api.brevo.com/v3/smtp/email', {
+  const envoyer = (de, a) => fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': cle, 'content-type': 'application/json' },
     body: JSON.stringify({
-      sender: { name: 'Carmine Admission', email: EXPEDITEUR },
-      to: [{ email: DESTINATAIRE }],
+      sender: { name: 'Carmine Admission', email: de },
+      to: [{ email: a }],
       // répondre au message répond directement au visiteur
       ...(email ? { replyTo: { email, name: nom } } : {}),
       subject: sujet,
       textContent: texte,
     }),
   });
+  let reponse = await envoyer(EXPEDITEUR, destinataire(matiere));
+  if (!reponse.ok) {
+    console.error('Brevo a refusé, envoi de secours :', reponse.status, await reponse.text());
+    reponse = await envoyer(SECOURS.de, SECOURS.a);
+  }
 
   // Le tableau des demandes (page /demandes) : rangé même si le mail échoue,
   // pour qu'aucune demande ne se perde. Une erreur ici ne bloque jamais l'envoi.
